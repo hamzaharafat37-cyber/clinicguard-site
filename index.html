@@ -29,7 +29,7 @@
         <span>Lumio</span>
       </a>
       <div class="nav-links site-only">
-        <a href="#how">How it works</a><a href="#together">Better Together</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+        <a href="#how">How it works</a><a href="#tour">See it</a><a href="#stories">Stories</a><a href="#together">Better Together</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
       </div>
       <div class="app-tabs app-only" role="tablist" aria-label="App">
         <a href="#/now" data-tab="now">Start</a>
@@ -59,6 +59,10 @@
             <button class="btn btn-primary" type="submit">Help me begin</button>
           </form>
           <p class="trust"><span>Free</span><span>No sign-up to try</span><span>Your buddy never sees your tasks</span></p>
+          <div class="hero-demo-cta">
+            <button type="button" class="btn btn-ghost btn-sm" data-demo>Try the full demo →</button>
+            <span>One click, no sign-up. Or log in with <b>demo@demo.com</b> · <b>password123!</b></span>
+          </div>
         </div>
         <div class="hero-demo rise d2" aria-hidden="true">
           <div class="demo-card glass">
@@ -85,6 +89,18 @@
       </div>
     </section>
 
+    <section class="section shots-sec" id="tour" aria-labelledby="tour-title">
+      <div class="container">
+        <div class="section-head"><span class="kicker">See it in action</span><h2 id="tour-title">This is what starting looks like.</h2><p class="lead">Real screens from the app, on a phone.</p></div>
+        <div class="shots" tabindex="0" aria-label="App screenshots, scroll sideways">
+          <figure class="shot"><div class="phone"><img src="assets/shots/1-first-step.jpg" width="280" height="606" loading="lazy" alt="Lumio app showing a first step for a history essay: open the essay prompt and read only the first paragraph, about 3 minutes, with Start now, Make it smaller and Try another step buttons."></div><figcaption><b>1 · One tiny step</b>Type what you're avoiding. AI turns it into one small thing to do first.</figcaption></figure>
+          <figure class="shot"><div class="phone"><img src="assets/shots/2-focus.jpg" width="280" height="606" loading="lazy" alt="A calm five-minute focus screen with a glowing timer at 4:50 and buttons for Pause, Done with this step, I'm stuck and I got distracted."></div><figcaption><b>2 · Five calm minutes</b>A quiet timer and one step on screen. Stuck or distracted? One tap brings you back.</figcaption></figure>
+          <figure class="shot"><div class="phone"><img src="assets/shots/3-buddy.jpg" width="280" height="606" loading="lazy" alt="The buddy screen: Maya is taking a small step right now, with buttons to start together, send encouragement or say I saw you show up."></div><figcaption><b>3 · Your buddy sees you start</b>They see <i>that</i> you showed up, never <i>what</i> you're working on.</figcaption></figure>
+          <figure class="shot"><div class="phone"><img src="assets/shots/4-started.jpg" width="280" height="606" loading="lazy" alt="Completion screen reading You started. That counts. You showed up for 1 min. With options to keep going 5 more minutes, take a break or finish for now."></div><figcaption><b>4 · Starting counts</b>Stop whenever you like. Or keep the momentum for five more minutes.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
     <section class="section together-sec" id="together" aria-labelledby="tog-title">
       <div class="container together-grid">
         <div>
@@ -102,6 +118,30 @@
           <div class="person"><span class="av big b2">S</span><b>Sam</b><small>"Still there? You've got this."</small></div>
           <p class="pair-note">Someone saw you show up today.</p>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="stories" aria-labelledby="stories-title">
+      <div class="container">
+        <div class="section-head"><span class="kicker">Student stories</span><h2 id="stories-title">Small starts, real momentum.</h2></div>
+        <div class="stories">
+          <figure class="story glass tilt">
+            <blockquote>"I'd been avoiding my orgo lab report for three days. Lumio said: open the doc and type the title. That's it. Forty minutes later I had the methods section done."</blockquote>
+            <figcaption><span class="av">P</span><span><b>Priya</b>Junior · Biology</span></figcaption>
+            <p class="story-win">Avoided 3 days → started in 2 minutes</p>
+          </figure>
+          <figure class="story glass tilt">
+            <blockquote>"My roommate is my buddy. Getting 'Jordan saw you show up' at 11pm is weirdly the thing that keeps me going. He never sees what I'm doing, which I like."</blockquote>
+            <figcaption><span class="av b2">M</span><span><b>Marcus</b>Sophomore · Computer Science</span></figcaption>
+            <p class="story-win">Studies with a buddy 4 nights a week</p>
+          </figure>
+          <figure class="story glass tilt">
+            <blockquote>"Every planner I tried made me feel worse when I fell behind. Here nothing breaks if I miss a day. I just pick one thing and start again."</blockquote>
+            <figcaption><span class="av b3">A</span><span><b>Aisha</b>Senior · Psychology</span></figcaption>
+            <p class="story-win">Came back after midterms, no streak lost</p>
+          </figure>
+        </div>
+        <p class="fine">Sample stories written to show how Lumio is meant to be used. We'll swap in real quotes from our beta testers soon.</p>
       </div>
     </section>
 
@@ -132,7 +172,11 @@
             <button type="button" class="btn btn-coral" data-buy>Become a founding member</button>
           </div>
         </div>
-        <p class="fine">Secure checkout by Stripe. We never sell your data.</p>
+        <div class="stripe-note glass">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="3"/><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none"/></svg>
+          <div><b>Secure checkout by Stripe</b><span>Payment happens on Stripe's own page. We never see or store your card. Want to see it? Open the demo account and press <b>Open Stripe checkout</b>.</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" data-demo data-demo-next="account">See the checkout</button>
+        </div>
       </div>
     </section>
 
@@ -388,8 +432,12 @@
           <h1 id="authTitle">Create your free account</h1>
           <p class="muted">Adds AI first steps and lets you invite a buddy. Your account holds only your email, your plan and your sharing choices. Your tasks stay on this device.</p>
           <div class="seg" role="tablist" aria-label="Account">
-            <button type="button" role="tab" data-mode="signup" aria-selected="true" class="on">Create account</button>
-            <button type="button" role="tab" data-mode="login" aria-selected="false">Log in</button>
+            <button type="button" role="tab" data-mode="login" aria-selected="true" class="on">Log in</button>
+            <button type="button" role="tab" data-mode="signup" aria-selected="false">Create account</button>
+          </div>
+          <div class="demo-login">
+            <div><b>Just looking around?</b><span>Demo account: demo@demo.com · password123!</span></div>
+            <button type="button" class="btn btn-ghost btn-sm" data-demo>Use the demo account</button>
           </div>
           <form id="authForm" novalidate>
             <label class="fld"><span>Email</span><input class="input" type="email" id="authEmail" autocomplete="email" placeholder="you@school.edu" required></label>
@@ -410,6 +458,10 @@
             <button class="btn btn-coral" type="button" data-buy>Upgrade with Stripe</button>
           </div>
           <p class="paid" id="acctPaid" hidden>✅ You're a founding member. Thank you for backing a student startup!</p>
+          <div class="upgrade" id="demoCheckout" hidden>
+            <div><b>See the Stripe checkout</b><span>The demo account already has full access. This opens the real Stripe payment page so you can see how upgrading works. Close it any time; nothing is charged unless you pay.</span></div>
+            <button class="btn btn-coral" type="button" data-buy>Open Stripe checkout</button>
+          </div>
           <div class="row"><a href="#/now" class="btn btn-primary">Open the app</a><button class="btn btn-ghost" type="button" id="logoutBtn">Log out</button></div>
         </div>
       </div>

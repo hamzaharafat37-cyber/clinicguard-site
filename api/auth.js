@@ -51,10 +51,15 @@ module.exports = async function handler(req, res) {
 
       if (action === 'signup') {
         if (password.length < 8) return res.status(400).json({ error: 'Use at least 8 characters for your password.' });
-        const exists = await L.q('SELECT 1 FROM users WHERE email = $1', [email]);
-        if (exists.length) return res.status(409).json({ error: 'An account with that email already exists. Try logging in.' });
-        const rows = await L.q('INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id', [email, L.hashPassword(password)]);
-        await L.createSession(req, res, rows[0].id);
+        const exists = await L.q('SELECT id, password_hash FROM users WHERE email = $1', [email]);
+        if (exists.length) {
+          // Someone typed an existing login into the sign-up form (common with the demo account): just log them in.
+          if (!L.verifyPassword(password, exists[0].password_hash)) return res.status(409).json({ error: 'An account with that email already exists. Switch to Log in.' });
+          await L.createSession(req, res, exists[0].id);
+        } else {
+          const rows = await L.q('INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id', [email, L.hashPassword(password)]);
+          await L.createSession(req, res, rows[0].id);
+        }
       } else {
         const rows = await L.q('SELECT id, password_hash FROM users WHERE email = $1', [email]);
         if (!rows.length || !L.verifyPassword(password, rows[0].password_hash)) {

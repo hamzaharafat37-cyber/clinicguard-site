@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
     if (!user) return res.status(401).json({ error: 'Log in first so we can attach Personal to your account.' });
 
     if (action === 'create') {
-      if (user.plan === 'personal') return res.status(200).json({ already: true });
+      if (user.plan === 'personal' && user.email !== L.DEMO_EMAIL) return res.status(200).json({ already: true });
       const cents = Math.max(50, parseInt(process.env.PRICE_CENTS || '1900', 10) || 1900);
       const origin = L.siteOrigin(req);
       const session = await stripe('checkout/sessions', 'POST', {

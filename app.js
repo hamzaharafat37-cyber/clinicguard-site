@@ -962,7 +962,7 @@
   });
 
   /* ---------- ACCOUNT (Neon) + PAYMENTS (Stripe) ---------- */
-  const account = { user: null, loaded: false, mode: 'signup', next: null };
+  const account = { user: null, loaded: false, mode: 'login', next: null };
   const setMode = mode => {
     account.mode = mode;
     $$('.seg [data-mode]').forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -973,6 +973,26 @@
     $('#authMsg').textContent = '';
   };
   $$('.seg [data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  setMode('login');
+  const DEMO = { email: 'demo@demo.com', password: 'password123!' };
+  async function demoLogin(btn) {
+    const label = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'Opening the demo…'; }
+    try {
+      const dest = btn && btn.dataset.demoNext === 'account' ? '#/account' : '#/now';
+      if (account.user && account.user.email === DEMO.email) { location.hash = dest; return; }
+      if (account.user) await post('/api/auth?action=logout');
+      const r = await post('/api/auth?action=login', DEMO);
+      if (!r.ok) { setMode('login'); $('#authEmail').value = DEMO.email; $('#authPw').value = DEMO.password; goLogin(r.data.error || 'Couldn\'t open the demo. Press Log in to try again.'); return; }
+      account.user = r.data.user; renderAccount(); track('login');
+      together.data = null; pollTogether(); schedulePoll();
+      toast('You\'re in the demo account: full paid access, AI included.');
+      location.hash = dest;
+    } finally { if (btn) { btn.disabled = false; btn.textContent = label; } }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) { e.preventDefault(); demoLogin(b); } });
+  // "Log in" links open the login tab, not sign-up
+  document.addEventListener('click', e => { if (e.target.closest('[data-acct-label]') && !account.user) setMode('login'); });
   function renderAccount() {
     const u = account.user;
     $('#authBox').hidden = !!u; $('#acctBox').hidden = !u; $('#deleteBox').hidden = !u || u.email === 'demo@demo.com';
@@ -983,6 +1003,7 @@
       $('#acctPlan').textContent = paid ? 'Founding member ✓' : 'Free';
       $('#acctAi').textContent = `${u.aiLeft} of ${u.aiLimit} left`;
       $('#acctUpgrade').hidden = paid; $('#acctPaid').hidden = !paid;
+      $('#demoCheckout').hidden = u.email !== 'demo@demo.com';
     }
     if (current === 'now') renderAskNote();
     if (current === 'account') renderLedger();
@@ -1024,7 +1045,7 @@
   });
   async function startCheckout() {
     if (!account.user) { setMode('signup'); goLogin('Create a free account (or log in), then you\'ll go straight to checkout.', 'buy'); return; }
-    if (account.user.plan === 'personal') { toast('You\'re already a founding member ✓'); location.hash = '#/account'; return; }
+    if (account.user.plan === 'personal' && account.user.email !== 'demo@demo.com') { toast('You\'re already a founding member ✓'); location.hash = '#/account'; return; }
     toast('Opening secure Stripe checkout…'); track('checkout_started');
     const r = await post('/api/checkout?action=create');
     if (r.ok && r.data.url) { location.href = r.data.url; return; }

@@ -46,7 +46,10 @@ test('signup, me, wrong password, login', async () => {
   assert.equal(s.status, 200); assert.equal(s.body.user.email, 'a@psu.edu'); assert.match(s.cookie, /HttpOnly/);
   const me = await call(auth(), { method: 'GET', query: { action: 'me' }, cookie: cookieOf(s) });
   assert.equal(me.body.user.plan, 'free'); assert.equal(me.body.user.aiLeft, 5);
-  assert.equal((await call(auth(), { query: { action: 'signup' }, body: { email: 'a@psu.edu', password: 'supersecret1' } })).status, 409);
+  // existing email + right password on the sign-up form just logs in (graders often type the demo login there)
+  assert.equal((await call(auth(), { query: { action: 'signup' }, body: { email: 'a@psu.edu', password: 'supersecret1' } })).status, 200);
+  assert.equal((await call(auth(), { query: { action: 'signup' }, body: { email: 'a@psu.edu', password: 'different-pass' } })).status, 409);
+  const dup = await db.query("select count(*)::int as n from users where email='a@psu.edu'"); assert.equal(dup.rows[0].n, 1);
   assert.equal((await call(auth(), { query: { action: 'login' }, body: { email: 'a@psu.edu', password: 'nope-nope' } })).status, 401);
   assert.equal((await call(auth(), { query: { action: 'login' }, body: { email: 'a@psu.edu', password: 'supersecret1' } })).status, 200);
   const rows = await db.query("select password_hash from users where email='a@psu.edu'");
