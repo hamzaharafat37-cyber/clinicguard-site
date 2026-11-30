@@ -71,6 +71,9 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Unknown action.' });
   } catch (err) {
     console.error('checkout error:', err.message);
-    return res.status(502).json({ error: err.status === 401 ? 'The server\'s Stripe key is invalid.' : 'Payment service error. Please try again.' });
+    if (err.status === 401) return res.status(502).json({ error: 'The server\'s Stripe key is invalid. Check STRIPE_SECRET_KEY in Vercel.' });
+    // Stripe's own 4xx messages explain setup problems (e.g. missing business name) and contain no secrets.
+    if (err.status >= 400 && err.status < 500) return res.status(502).json({ error: `Stripe: ${String(err.message).slice(0, 300)}` });
+    return res.status(502).json({ error: 'Payment service error. Please try again.' });
   }
 };
