@@ -119,6 +119,7 @@ test('checkout sells Lumio Plus as a $6.99 monthly subscription and saves the su
   assert.equal(mock.stripe.get('line_items[0][price_data][unit_amount]'), '699');
   assert.equal(mock.stripe.get('line_items[0][price_data][recurring][interval]'), 'month');
   assert.equal(mock.stripe.get('line_items[0][price_data][product_data][name]'), 'Lumio Plus');
+  assert.equal(mock.stripe.get('line_items[0][price_data][product_data][tax_code]'), 'txcd_10103000');
   mock.mineId = s.body.user.id || (await db.query("select id from users where email='sub@psu.edu'")).rows[0].id;
   const v = await call(checkout(), { query: { action: 'verify' }, body: { sessionId: 'cs_test_mine' }, cookie: cookieOf(s) });
   assert.equal(v.status, 200); assert.equal(v.body.user.plan, 'personal');

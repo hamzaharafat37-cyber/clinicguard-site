@@ -4,6 +4,7 @@
 // Env: STRIPE_SECRET_KEY (sk_test_... while testing, sk_live_... for real money). Only the secret key is needed;
 //      the publishable key isn't used because we redirect to Stripe's hosted checkout page.
 //      PRICE_CENTS (optional, default 699 = $6.99 a month)
+//      STRIPE_TAX_CODE (optional, default txcd_10103000 = SaaS, personal use)
 // Known gap: without a Stripe webhook, a canceled subscription doesn't downgrade the account automatically.
 
 const L = require('./_lib');
@@ -45,6 +46,8 @@ module.exports = async function handler(req, res) {
         'line_items[0][price_data][unit_amount]': String(cents),
         'line_items[0][price_data][recurring][interval]': 'month',
         'line_items[0][price_data][product_data][name]': 'Lumio Plus',
+        // Stripe tax category; required when Managed Payments is on. SaaS - personal use.
+        'line_items[0][price_data][product_data][tax_code]': process.env.STRIPE_TAX_CODE || 'txcd_10103000',
         'line_items[0][price_data][product_data][description]': 'Monthly. 100 AI actions a day (fair use), the browser extension when it ships. Cancel anytime.',
         customer_email: user.email,
         client_reference_id: String(user.id),
