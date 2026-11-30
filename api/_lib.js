@@ -9,7 +9,7 @@ const DEMO_PASSWORD = 'password123!';
 const SESSION_DAYS = 30;
 const COOKIE = 'cg_session';
 const FREE_AI_PER_DAY = 5;
-const PAID_AI_PER_DAY = 100; // fair use for founding members
+const PAID_AI_PER_DAY = 100; // fair use for Lumio Plus
 const MODEL = 'claude-haiku-5-5';
 
 let sqlClient = null;
@@ -84,6 +84,7 @@ function ensureSchema() {
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`);
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS share_status BOOLEAN NOT NULL DEFAULT false`);
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS allow_nudges BOOLEAN NOT NULL DEFAULT true`);
+      await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription TEXT`);
       await q(`CREATE TABLE IF NOT EXISTS buddy_invites (
         id BIGSERIAL PRIMARY KEY,
         token_hash TEXT UNIQUE NOT NULL,

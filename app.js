@@ -187,7 +187,7 @@
     const tip = '<span class="tip">Tip: add a time like "at 3pm" or "by Fri".</span>';
     if (!u) n.innerHTML = tip + 'Quick steps work right away. <a href="#/account">Create a free account</a> for ✨ AI first steps written for you.';
     else if (u.aiLeft > 0) n.innerHTML = tip + `✨ AI first steps on · ${u.aiLeft} left today${u.plan === 'personal' ? '' : ' · <a href="#/account">Upgrade</a>'}`;
-    else n.innerHTML = tip + `Today's AI steps are used up, so you'll get quick steps.${u.plan === 'personal' ? '' : ' <a href="#/account">Founding members</a> get 100 a day.'}`;
+    else n.innerHTML = tip + `Today's AI steps are used up, so you'll get quick steps.${u.plan === 'personal' ? '' : ' <a href="#/account">Lumio Plus</a> gets 100 a day.'}`;
   }
 
   // composer: Enter = Help me begin, Shift+Enter = new line, grows with text
@@ -1000,7 +1000,7 @@
     if (u) {
       const paid = u.plan === 'personal';
       $('#acctEmail').textContent = u.name || u.email;
-      $('#acctPlan').textContent = paid ? 'Founding member ✓' : 'Free';
+      $('#acctPlan').textContent = paid ? 'Lumio Plus ✓' : 'Free';
       $('#acctAi').textContent = `${u.aiLeft} of ${u.aiLimit} left`;
       $('#acctUpgrade').hidden = paid; $('#acctPaid').hidden = !paid;
       $('#demoCheckout').hidden = u.email !== 'demo@demo.com';
@@ -1045,7 +1045,7 @@
   });
   async function startCheckout() {
     if (!account.user) { setMode('signup'); goLogin('Create a free account (or log in), then you\'ll go straight to checkout.', 'buy'); return; }
-    if (account.user.plan === 'personal' && account.user.email !== 'demo@demo.com') { toast('You\'re already a founding member ✓'); location.hash = '#/account'; return; }
+    if (account.user.plan === 'personal' && account.user.email !== 'demo@demo.com') { toast('You\'re already on Lumio Plus ✓'); location.hash = '#/account'; return; }
     toast('Opening secure Stripe checkout…'); track('checkout_started');
     const r = await post('/api/checkout?action=create');
     if (r.ok && r.data.url) { location.href = r.data.url; return; }
@@ -1066,7 +1066,7 @@
     if (result === 'cancel') { toast('Checkout canceled. You weren\'t charged.'); return; }
     if (result === 'success' && sessionId) {
       const r = await post('/api/checkout?action=verify', { sessionId });
-      if (r.ok && r.data.user) { account.user = r.data.user; renderAccount(); track('paid'); toast('Payment received. Welcome, founding member!'); }
+      if (r.ok && r.data.user) { account.user = r.data.user; renderAccount(); track('paid'); toast('You\'re on Lumio Plus. Welcome!'); }
       else toast(r.data.error || 'We couldn\'t confirm the payment yet. Refresh in a moment.');
     }
   }

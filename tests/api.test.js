@@ -15,7 +15,11 @@ global.fetch = async (url, opts = {}) => {
       : 'Sure! {"title":"Essay","steps":["Open the prompt","Write 3 bullets","  ","Write 3 bullets","Draft intro"],"estMinutes":9999,"tip":"You got this."}';
     return new Response(JSON.stringify({ content: [{ type: 'text', text }], usage: { input_tokens: 100, output_tokens: 50 } }), { status: 200 });
   }
-  if (url.startsWith('https://api.stripe.com')) return new Response(JSON.stringify({ id: 'cs_test_1', client_reference_id: '999', payment_status: 'paid' }), { status: 200 });
+  if (url.startsWith('https://api.stripe.com')) {
+    if (opts.method === 'POST') { mock.stripe = new URLSearchParams(opts.body); return new Response(JSON.stringify({ id: 'cs_test_2', url: 'https://checkout.stripe.com/c/pay/cs_test_2' }), { status: 200 }); }
+    if (url.endsWith('cs_test_mine')) return new Response(JSON.stringify({ id: 'cs_test_mine', client_reference_id: String(mock.mineId), payment_status: 'paid', subscription: 'sub_123' }), { status: 200 });
+    return new Response(JSON.stringify({ id: 'cs_test_1', client_reference_id: '999', payment_status: 'paid' }), { status: 200 });
+  }
   throw new Error('unexpected fetch ' + url);
 };
 
@@ -105,6 +109,26 @@ test('checkout verify rejects a payment from another account', async () => {
   const s = await call(auth(), { query: { action: 'signup' }, body: { email: 'e@psu.edu', password: 'supersecret1' } });
   const r = await call(checkout(), { query: { action: 'verify' }, body: { sessionId: 'cs_test_1' }, cookie: cookieOf(s) });
   assert.equal(r.status, 403);
+});
+
+test('checkout sells Lumio Plus as a $6.99 monthly subscription and saves the subscription', async () => {
+  const s = await call(auth(), { query: { action: 'signup' }, body: { email: 'sub@psu.edu', password: 'supersecret1' } });
+  const c = await call(checkout(), { query: { action: 'create' }, cookie: cookieOf(s) });
+  assert.equal(c.status, 200); assert.match(c.body.url, /checkout\.stripe\.com/);
+  assert.equal(mock.stripe.get('mode'), 'subscription');
+  assert.equal(mock.stripe.get('line_items[0][price_data][unit_amount]'), '699');
+  assert.equal(mock.stripe.get('line_items[0][price_data][recurring][interval]'), 'month');
+  assert.equal(mock.stripe.get('line_items[0][price_data][product_data][name]'), 'Lumio Plus');
+  mock.mineId = s.body.user.id || (await db.query("select id from users where email='sub@psu.edu'")).rows[0].id;
+  const v = await call(checkout(), { query: { action: 'verify' }, body: { sessionId: 'cs_test_mine' }, cookie: cookieOf(s) });
+  assert.equal(v.status, 200); assert.equal(v.body.user.plan, 'personal');
+  assert.equal((await db.query("select stripe_subscription from users where email='sub@psu.edu'")).rows[0].stripe_subscription, 'sub_123');
+});
+
+test('demo account (already paid) can still open checkout so graders can see Stripe', async () => {
+  const r = await call(auth(), { query: { action: 'login' }, body: { email: 'demo@demo.com', password: 'password123!' } });
+  const c = await call(checkout(), { query: { action: 'create' }, cookie: cookieOf(r) });
+  assert.equal(c.status, 200); assert.ok(c.body.url);
 });
 
 test('account delete needs the right password', async () => {

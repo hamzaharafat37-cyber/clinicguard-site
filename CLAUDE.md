@@ -1,7 +1,7 @@
 # Lumio
 
 Lumio helps students start tasks they've been avoiding. It gives an AI first step, then a five-minute focus session, plus an optional trusted buddy who sees *that* you started but never *what* you're working on.
-Penn State student startup and class project. Earlier names: ClinicGuard Personal, then Comeback, then Lumio, briefly Lumio, now Lumio again.
+Penn State student startup and class project. Earlier names: ClinicGuard Personal, then Comeback, then Lumio, briefly Stepify, now Lumio again.
 
 - Live site: https://clinicguard-site.vercel.app (deployed by Vercel on every push to `main`)
 - Repo: github.com/hamzaharafat37-cyber/clinicguard-site
@@ -22,7 +22,7 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
   - `auth.js` handles login, signup, logout and account delete.
   - `step.js` handles the AI actions: `breakdown`, `smaller`, `another`.
   - `together.js` is the buddy system.
-  - `checkout.js` is Stripe Checkout over REST. Payment is verified on return using `client_reference_id`.
+  - `checkout.js` is Stripe Checkout over REST, sold as the Lumio Plus subscription at $6.99/month (`mode=subscription`). Payment is verified on return using `client_reference_id`. Without a webhook, a canceled subscription doesn't downgrade the account.
   - `event.js` is anonymous analytics with a whitelist of event names.
   - `plan.js` is legacy but still in use.
 - Database: Neon Postgres via `@neondatabase/serverless` (`neon(url).query(text, params)`). The schema is additive only: `CREATE IF NOT EXISTS` and `ALTER ... ADD COLUMN IF NOT EXISTS`.
@@ -37,7 +37,8 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
   - A buddy's status payload must never include task text.
 
 ## Environment variables (set in Vercel; never commit them)
-`DATABASE_URL` (or `POSTGRES_URL`), `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, and optionally `PRICE_CENTS` (default 1900).
+`DATABASE_URL` (or `POSTGRES_URL`), `ANTHROPIC_API_KEY`, `STRIPE_SECRET_KEY`, and optionally `PRICE_CENTS` (default 699).
+Stripe needs only the secret key. The publishable key isn't used, because checkout redirects to Stripe's hosted page.
 `.env*` is in .gitignore. Never print or hardcode secrets, and never put keys in client code.
 
 ## Commands

@@ -36,7 +36,7 @@ Live: https://clinicguard-site.vercel.app
 
 ## Limits and pricing
 
-- Free account: 5 AI actions/day. Founding member ($19 once, Stripe): 100/day fair use.
+- Free account: 5 AI actions/day. Lumio Plus ($6.99/month subscription via Stripe Checkout): 100/day fair use.
 - Limits are enforced on the server with one atomic SQL update (parallel requests can't exceed it). Failed AI calls are refunded.
 
 ## Environment variables (Vercel → Settings → Environment Variables)
@@ -46,7 +46,7 @@ Live: https://clinicguard-site.vercel.app
 | `DATABASE_URL` | Neon (added automatically when Neon is connected) |
 | `ANTHROPIC_API_KEY` | Claude for AI steps |
 | `STRIPE_SECRET_KEY` | Stripe Checkout (`sk_test_...` for testing) |
-| `PRICE_CENTS` | Optional, default `1900`. Set `100` for the $1 live test |
+| `PRICE_CENTS` | Optional, default `699` ($6.99 a month) |
 
 Tables are created automatically. Demo account `demo@demo.com` / `password123!` is created automatically with paid access and can't be deleted.
 

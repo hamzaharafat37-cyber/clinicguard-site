@@ -1,7 +1,10 @@
-// Stripe Checkout: POST /api/checkout?action=create  -> { url } to redirect to Stripe
-//                  POST /api/checkout?action=verify  { sessionId } -> marks the account as paid
-// Env: STRIPE_SECRET_KEY (sk_test_... while testing, sk_live_... for real money)
-//      PRICE_CENTS (optional, default 1900 = $19.00; set to 100 for the $1 live test)
+// Stripe Checkout (monthly subscription, Lumio Plus):
+//   POST /api/checkout?action=create  -> { url } to redirect to Stripe
+//   POST /api/checkout?action=verify  { sessionId } -> marks the account as Plus
+// Env: STRIPE_SECRET_KEY (sk_test_... while testing, sk_live_... for real money). Only the secret key is needed;
+//      the publishable key isn't used because we redirect to Stripe's hosted checkout page.
+//      PRICE_CENTS (optional, default 699 = $6.99 a month)
+// Known gap: without a Stripe webhook, a canceled subscription doesn't downgrade the account automatically.
 
 const L = require('./_lib');
 
@@ -29,22 +32,24 @@ module.exports = async function handler(req, res) {
   try {
     await L.ensureSchema();
     const user = await L.currentUser(req);
-    if (!user) return res.status(401).json({ error: 'Log in first so we can attach Personal to your account.' });
+    if (!user) return res.status(401).json({ error: 'Log in first so we can attach Lumio Plus to your account.' });
 
     if (action === 'create') {
       if (user.plan === 'personal' && user.email !== L.DEMO_EMAIL) return res.status(200).json({ already: true });
-      const cents = Math.max(50, parseInt(process.env.PRICE_CENTS || '1900', 10) || 1900);
+      const cents = Math.max(50, parseInt(process.env.PRICE_CENTS || '699', 10) || 699);
       const origin = L.siteOrigin(req);
       const session = await stripe('checkout/sessions', 'POST', {
-        mode: 'payment',
+        mode: 'subscription',
         'line_items[0][quantity]': '1',
         'line_items[0][price_data][currency]': 'usd',
         'line_items[0][price_data][unit_amount]': String(cents),
-        'line_items[0][price_data][product_data][name]': 'Lumio · Founding member',
-        'line_items[0][price_data][product_data][description]': 'One-time purchase. 100 AI actions a day (fair use), every v1 update.',
+        'line_items[0][price_data][recurring][interval]': 'month',
+        'line_items[0][price_data][product_data][name]': 'Lumio Plus',
+        'line_items[0][price_data][product_data][description]': 'Monthly. 100 AI actions a day (fair use), the browser extension when it ships. Cancel anytime.',
         customer_email: user.email,
         client_reference_id: String(user.id),
         'metadata[user_id]': String(user.id),
+        'subscription_data[metadata][user_id]': String(user.id),
         success_url: `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}#/account`,
         cancel_url: `${origin}/?checkout=cancel#/account`,
       });
@@ -57,7 +62,8 @@ module.exports = async function handler(req, res) {
       const s = await stripe(`checkout/sessions/${sessionId}`, 'GET');
       if (String(s.client_reference_id) !== String(user.id)) return res.status(403).json({ error: 'That payment belongs to a different account.' });
       if (s.payment_status !== 'paid') return res.status(402).json({ error: 'Payment not completed yet.' });
-      await L.q(`UPDATE users SET plan = 'personal', paid_at = now(), stripe_session = $1 WHERE id = $2`, [sessionId, user.id]);
+      const subId = typeof s.subscription === 'string' ? s.subscription : (s.subscription && s.subscription.id) || null;
+      await L.q(`UPDATE users SET plan = 'personal', paid_at = now(), stripe_session = $1, stripe_subscription = COALESCE($3, stripe_subscription) WHERE id = $2`, [sessionId, user.id, subId]);
       const rows = await L.q('SELECT id, email, plan, ai_day, ai_count, display_name FROM users WHERE id = $1', [user.id]);
       return res.status(200).json({ user: L.publicUser(rows[0]) });
     }

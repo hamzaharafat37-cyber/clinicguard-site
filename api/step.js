@@ -66,7 +66,7 @@ module.exports = async function handler(req, res) {
   if (left === null) {
     const paid = user.plan === 'personal';
     return res.status(402).json({
-      error: paid ? `You've used today's ${L.aiLimit(user)} AI actions. They reset tomorrow.` : `You've used today's ${L.aiLimit(user)} free AI actions. Quick steps still work, or become a founding member.`,
+      error: paid ? `You've used today's ${L.aiLimit(user)} AI actions. They reset tomorrow.` : `You've used today's ${L.aiLimit(user)} free AI actions. Quick steps still work, or upgrade to Lumio Plus.`,
       needUpgrade: !paid, aiLeft: 0,
     });
   }
