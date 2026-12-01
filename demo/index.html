@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Lumio App Demo</title>
+  <meta name="description" content="Try the Lumio app in your browser: plan your day with AI, start a five-minute focus, and make progress with friends." />
+  <meta name="theme-color" content="#f7f5ff" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z' fill='%2317152d'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preload" href="fonts/pjs-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/pjs-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="app.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 3.5c.5 4.3 2.7 6.5 7 7-4.3.5-6.5 2.7-7 7-.5-4.3-2.7-6.5-7-7 4.3-.5 6.5-2.7 7-7Z" fill="currentColor" stroke="none"/><path d="M18.5 2.5c.2 1.6 1 2.4 2.5 2.5-1.6.2-2.4 1-2.5 2.5-.2-1.5-1-2.3-2.5-2.5 1.5-.1 2.3-.9 2.5-2.5Z" fill="currentColor" stroke="none" opacity=".7"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M8.5 14h2M13.5 14h2"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 19.5c.6-3.3 3.1-5.2 6.2-5.2s5.6 1.9 6.2 5.2"/><path d="M16 5.2a3.3 3.3 0 0 1 0 6.6M17.6 14.6c2 .7 3.3 2.4 3.6 4.9"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20V14M10 20V9M15 20v-7M20 20V5"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+      <symbol id="i-check-sq" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18.5 6.5 17 8"/></symbol>
+      <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M12 21v-8"/><path d="M12 13c0-4-2.5-6.5-7.5-6.5 0 4.2 2.6 6.5 7.5 6.5Z"/><path d="M12 11c0-3.6 2.3-6 6.8-6 0 3.9-2.4 6-6.8 6Z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L8.7 4.5a.8.8 0 0 0-1.2.7Z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5.5" width="14" height="10" rx="2"/><path d="M3 18.5h18"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5M3.5 16.3 12 20.8l8.5-4.5"/></symbol>
+      <symbol id="i-resched" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M9.5 15h5m-2-2 2 2-2 2"/></symbol>
+      <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.6"/><path d="M3.5 19.5c.6-3.3 3.2-5.3 6.5-5.3 1.3 0 2.5.3 3.5.9"/><path d="M18 13.5v6M15 16.5h6"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.3-5.1 3.3-7.8.7 1.6 1.6 2.4 2.6 2.8-.2-2.9.9-5.4 3-6.8-.1 3.5 4.1 5.6 4.1 11.1C18.5 18.3 15.9 21 12 21Z" fill="currentColor" stroke="none"/><path d="M12 21c-1.8 0-3-1.2-3-2.9 0-1.9 1.6-2.7 2.3-4.4 1.6 1.3 3.7 2.4 3.7 4.5 0 1.6-1.2 2.8-3 2.8Z" fill="#ffd36b" stroke="none"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="m19 11.5-7.2 7.2a4.6 4.6 0 0 1-6.5-6.5l7.6-7.6a3 3 0 0 1 4.3 4.3l-7.4 7.4a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8"/></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 19h3.5L19 8.5 15.5 5 5 15.5z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12.5h8L17 7"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></symbol>
+      <symbol id="i-life" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="m6 6 3.5 3.5M14.5 14.5 18 18M18 6l-3.5 3.5M9.5 14.5 6 18"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12 19.5 5l-4.5 14-3.2-5.8z"/><path d="m11.8 13.2 3.2-3.2"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4 3 2.5 3-3L19 16"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+      <symbol id="i-arrow-out" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+      <symbol id="i-eyes" viewBox="0 0 24 24"><ellipse cx="8" cy="12" rx="4" ry="5" fill="#fff" stroke="#17152d" stroke-width="1.5"/><ellipse cx="16" cy="12" rx="4" ry="5" fill="#fff" stroke="#17152d" stroke-width="1.5"/><circle cx="9" cy="12.5" r="1.8" fill="#17152d" stroke="none"/><circle cx="17" cy="12.5" r="1.8" fill="#17152d" stroke="none"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#app">Skip to the app</a>
+
+  <header class="d-top">
+    <a class="d-brand" href="/" aria-label="Lumio home"><svg class="ic"><use href="#i-logo"/></svg><span>Lumio</span></a>
+    <span class="d-pill">App Demo</span>
+    <span class="d-spacer"></span>
+    <a class="d-back" href="/"><svg class="ic"><use href="#i-back"/></svg>Back to website</a>
+    <button class="d-full" type="button" id="fullBtn"><svg class="ic"><use href="#i-expand"/></svg><span>Fullscreen</span></button>
+  </header>
+
+  <main class="d-stage">
+    <section class="d-intro" aria-labelledby="demoTitle">
+      <h1 id="demoTitle">Lumio App Demo</h1>
+      <p class="d-sub">Mobile-first <span aria-hidden="true">•</span> coming soon</p>
+      <p class="d-lead">This is the real Lumio app, running in your browser. Tap around: everything works.</p>
+      <ol class="d-tips">
+        <li><b>Tell Lumio what's on your mind.</b> AI turns it into a plan you can edit.</li>
+        <li><b>Start a 5-minute focus.</b> One small step, then keep going if you want.</li>
+        <li><b>Grow together.</b> Invite a friend and build your district.</li>
+      </ol>
+      <p class="d-note">The Lumio mobile app isn't in the App Store or Google Play yet. Friends shown before you connect your own are labeled as demo data.</p>
+    </section>
+
+    <div class="device-wrap" id="deviceWrap">
+      <div class="device" id="device">
+        <div class="island" aria-hidden="true"></div>
+        <div class="statusbar" aria-hidden="true"><span id="sbTime">9:41</span><span class="sb-icons"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat"></i></span></div>
+
+        <div class="app" id="app" data-tab="today">
+
+          <!-- ============ TODAY ============ -->
+          <section class="screen" data-screen="today" aria-labelledby="greetName">
+            <div class="today-hero">
+              <img class="hero-land" id="heroLand" src="art/land-morning.svg" alt="" />
+              <div class="top-row">
+                <div class="brand"><svg class="ic"><use href="#i-logo"/></svg><span>Lumio</span></div>
+                <button class="icon-btn" type="button" id="bellBtn" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><i class="dot" id="bellDot" hidden></i></button>
+              </div>
+              <p class="greet-1" id="greet1">Good morning,</p>
+              <h1 class="greet-2"><span id="greetName">there</span> <span class="wave" aria-hidden="true">👋</span></h1>
+              <p class="greet-3" id="greet3">Stay focused, make progress, together.</p>
+            </div>
+
+            <button class="mind" type="button" id="mindBtn">
+              <svg class="ic spark"><use href="#i-spark"/></svg>
+              <span>What's on your mind today?</span>
+              <svg class="ic mic"><use href="#i-mic"/></svg>
+            </button>
+
+            <button class="suggest" type="button" id="suggestCard" aria-describedby="suggestWhy">
+              <span class="s-label"><svg class="ic"><use href="#i-spark"/></svg>AI Suggestion</span>
+              <span class="s-text" id="suggestText">Tell Lumio what's on your mind and it'll pick where to start.</span>
+              <span class="s-why" id="suggestWhy"></span>
+              <span class="s-go" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></span>
+            </button>
+
+            <button class="btn-lime" type="button" id="primaryBtn"><svg class="ic"><use href="#i-play"/></svg><span id="primaryLabel">Start 5 min focus</span></button>
+
+            <div class="sec-head"><h2>Quick actions</h2><button type="button" class="see-all" id="seeAllBtn">See all <svg class="ic"><use href="#i-chev"/></svg></button></div>
+            <div class="quick">
+              <button type="button" class="qa qa-lav" data-qa="add"><span class="qa-ic"><svg class="ic"><use href="#i-check-sq"/></svg></span>Add task</button>
+              <button type="button" class="qa qa-lime" data-qa="focus"><span class="qa-ic"><svg class="ic"><use href="#i-timer"/></svg></span>Focus</button>
+              <button type="button" class="qa qa-blue" data-qa="together"><span class="qa-ic"><svg class="ic"><use href="#i-users"/></svg></span>Together</button>
+              <button type="button" class="qa qa-peach" data-qa="plan"><span class="qa-ic"><svg class="ic"><use href="#i-sprout"/></svg></span>Plan day</button>
+            </div>
+          </section>
+
+          <!-- ============ PLANNER ============ -->
+          <section class="screen" data-screen="planner" hidden aria-labelledby="plannerTitle">
+            <div class="scr-head">
+              <h1 id="plannerTitle">Planner</h1>
+              <div class="seg" role="tablist" aria-label="Planner view">
+                <button type="button" role="tab" aria-selected="true" class="on" data-pmode="plan">Plan</button>
+                <button type="button" role="tab" aria-selected="false" data-pmode="focus">Focus</button>
+              </div>
+            </div>
+            <div class="dates" id="dates" role="listbox" aria-label="Choose a day"></div>
+
+            <div class="pmode" data-pm="plan">
+              <div class="plan-head"><h2 id="planTitle">Your plan today</h2><span class="muted" id="planCount">0 of 0 done</span></div>
+              <div class="bar" role="progressbar" aria-labelledby="planTitle" id="planBar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="planBarFill"></i></div>
+              <ul class="tasks" id="taskList" aria-label="Tasks"></ul>
+              <div class="empty" id="planEmpty" hidden>
+                <img src="art/empty.svg" alt="" width="132" height="96" />
+                <p class="e-title" id="emptyTitle">Nothing planned yet</p>
+                <p class="e-sub">Add a task, or tell Lumio what's on your mind.</p>
+              </div>
+              <button type="button" class="add-row" id="addRow"><svg class="ic"><use href="#i-plus"/></svg>Add task</button>
+              <p class="sample-note" id="sampleNote" hidden><span>This is a sample plan.</span> <button type="button" id="clearSample">Clear it</button></p>
+            </div>
+
+            <div class="pmode" data-pm="focus" hidden>
+              <div class="focus-sum">
+                <div><b id="fsMin">0</b><span>focus min</span></div>
+                <div><b id="fsSessions">0</b><span>sessions</span></div>
+                <div><b id="fsDone">0</b><span>tasks done</span></div>
+              </div>
+              <h2 class="mini-h">Sessions</h2>
+              <ul class="sess-list" id="sessList"></ul>
+              <p class="muted small" id="sessEmpty">No focus sessions on this day yet.</p>
+            </div>
+
+          </section>
+
+          <!-- ============ TOGETHER ============ -->
+          <section class="screen" data-screen="together" hidden aria-labelledby="togTitle">
+            <div class="scr-head">
+              <h1 id="togTitle">Together</h1>
+              <button class="icon-btn" type="button" id="addFriendBtn" aria-label="Invite a friend"><svg class="ic"><use href="#i-user-plus"/></svg></button>
+            </div>
+
+            <div class="card friends">
+              <div class="f-head"><h2>Friends focusing now <svg class="ic eyes" aria-hidden="true"><use href="#i-eyes"/></svg></h2><span class="pill" id="onlinePill">0 online</span></div>
+              <ul class="avatars" id="avatars"></ul>
+              <p class="demo-tag" id="friendsNote" hidden></p>
+            </div>
+
+            <button type="button" class="card challenge" id="challengeCard">
+              <img class="ch-art" src="art/challenge.svg" alt="" />
+              <span class="ch-label"><svg class="ic"><use href="#i-users"/></svg>Cooperative Challenge</span>
+              <span class="ch-title">Focus Sprint: 3 Days Together</span>
+              <span class="ch-sub" id="chSub">Start a focus session each day for 3 days.</span>
+              <span class="ch-bar"><svg class="ic"><use href="#i-users"/></svg><b id="chCount">0 / 3 days</b><span class="bar"><i id="chFill"></i></span></span>
+            </button>
+
+            <button type="button" class="card district" id="districtCard">
+              <span class="d-txt">
+                <span class="d-title">Our Shared District</span>
+                <span class="d-meta"><span class="pill pill-w" id="dLevel">Lv. 1</span><span class="muted small">Focus District</span></span>
+                <span class="pill pill-lime" id="dWeek">+0 focus min this week</span>
+              </span>
+              <span class="d-art" id="districtArt" aria-hidden="true"></span>
+              <span class="d-go" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></span>
+            </button>
+
+            <h2 class="mini-h">Recent achievements</h2>
+            <ul class="achieve" id="achieveRow"></ul>
+          </section>
+
+          <!-- ============ PROGRESS ============ -->
+          <section class="screen" data-screen="progress" hidden aria-labelledby="progTitle">
+            <div class="scr-head">
+              <h1 id="progTitle">Progress</h1>
+              <button class="icon-btn" type="button" id="settingsBtn" aria-label="Account and settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+            </div>
+            <div class="card week">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="r-bg"/><circle cx="60" cy="60" r="50" class="r-fg" id="ringFg"/></svg>
+                <div class="ring-txt"><b id="wkMin">0</b><span>min this week</span></div>
+              </div>
+              <ul class="wk-stats">
+                <li><b id="wkStarted">0</b><span>tasks started</span></li>
+                <li><b id="wkDone">0</b><span>tasks done</span></li>
+                <li><b id="wkShared">0</b><span>shared sessions</span></li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="f-head"><h2>This week</h2><span class="muted small" id="goalTxt">Goal: 60 min</span></div>
+              <div class="bars" id="weekBars" role="img" aria-label="Focus minutes per day this week"></div>
+            </div>
+            <div class="card insight" id="insightCard">
+              <span class="s-label"><svg class="ic"><use href="#i-spark"/></svg>Insight</span>
+              <p id="insightText">Insights show up after a few focus sessions.</p>
+              <p class="muted small" id="insightNote">Based only on your activity on this device. Patterns, not proof.</p>
+            </div>
+            <div class="card district-big">
+              <div class="f-head"><h2>Your district</h2><span class="pill pill-w" id="dbLevel">Lv. 1</span></div>
+              <div class="db-art" id="districtArtBig" aria-hidden="true"></div>
+              <div class="bar"><i id="dbFill"></i></div>
+              <p class="muted small" id="dbNext">60 focus minutes to the next level.</p>
+            </div>
+            <h2 class="mini-h">Achievements</h2>
+            <ul class="achieve wrap" id="achieveAll"></ul>
+            <button type="button" class="btn-soft wide" id="accountRow"><svg class="ic"><use href="#i-gear"/></svg>Account & settings</button>
+          </section>
+
+          <div class="current" id="currentPanel" hidden>
+            <button type="button" class="grab" id="currentGrab" aria-label="Show more for the current task" aria-expanded="false"><i></i></button>
+            <div class="cur-row">
+              <span class="cur-ic"><svg class="ic"><use href="#i-laptop"/></svg></span>
+              <div class="cur-txt"><span class="muted small">Current task</span><b id="curTitle">Task</b><span class="muted small" id="curMeta">30 min</span></div>
+            </div>
+            <button type="button" class="btn-lime" id="curStart"><svg class="ic"><use href="#i-play"/></svg>Start</button>
+            <div class="pair">
+              <button type="button" class="btn-soft" id="curSteps"><svg class="ic"><use href="#i-layers"/></svg>Break into steps</button>
+              <button type="button" class="btn-soft" id="curResched"><svg class="ic"><use href="#i-resched"/></svg>Reschedule</button>
+            </div>
+            <div class="cur-more" id="curMore" hidden>
+              <p class="cur-why" id="curWhy" hidden></p>
+              <ol class="steps" id="curStepList"></ol>
+              <div class="pair">
+                <button type="button" class="btn-soft" id="curEdit"><svg class="ic"><use href="#i-edit"/></svg>Edit</button>
+                <button type="button" class="btn-soft" id="curDone"><svg class="ic"><use href="#i-check"/></svg>Mark done</button>
+              </div>
+            </div>
+          </div>
+          <!-- ============ TAB BAR ============ -->
+          <nav class="tabbar" aria-label="Main">
+            <button type="button" class="tab on" data-tab="today" aria-current="page"><svg class="ic"><use href="#i-home"/></svg><span>Today</span></button>
+            <button type="button" class="tab" data-tab="planner"><svg class="ic"><use href="#i-cal"/></svg><span>Planner</span></button>
+            <button type="button" class="tab" data-tab="together"><svg class="ic"><use href="#i-users"/></svg><span>Together</span></button>
+            <button type="button" class="tab" data-tab="progress"><svg class="ic"><use href="#i-chart"/></svg><span>Progress</span></button>
+          </nav>
+
+          <!-- ============ SHEETS ============ -->
+          <div class="scrim" id="scrim" hidden></div>
+
+          <section class="sheet" id="sh-mind" role="dialog" aria-modal="true" aria-labelledby="mindTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="mindTitle">What's on your mind?</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body" id="mindInputArea">
+              <label class="sr" for="mindText">Everything on your mind</label>
+              <textarea id="mindText" rows="4" maxlength="2000" placeholder="I have a calculus exam on Friday, two assignments tomorrow, and I need to clean my room."></textarea>
+              <div class="mind-tools">
+                <button type="button" class="chip" id="micBtn" hidden><svg class="ic"><use href="#i-mic"/></svg><span>Speak</span></button>
+                <label class="chip" for="fileIn"><svg class="ic"><use href="#i-clip"/></svg><span>Add a file</span></label>
+                <input type="file" id="fileIn" accept="image/png,image/jpeg,application/pdf" class="sr" />
+                <span class="file-name" id="fileName" hidden></span>
+              </div>
+              <div class="chips" role="radiogroup" aria-label="Time you have today" id="timeChips">
+                <span class="muted small">Time today</span>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-min="60">1 hr</button>
+                <button type="button" class="chip on" role="radio" aria-checked="true" data-min="180">3 hrs</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-min="360">6 hrs</button>
+              </div>
+              <p class="err" id="mindErr" role="alert" hidden></p>
+              <button type="button" class="btn-lime" id="mindGo"><svg class="ic"><use href="#i-spark"/></svg><span>Organize with AI</span></button>
+              <button type="button" class="btn-text" id="mindPlain">Just add these as tasks (no AI)</button>
+            </div>
+            <div class="sh-body" id="mindLoading" hidden aria-live="polite">
+              <p class="muted">Lumio is reading your list…</p>
+              <div class="skel"></div><div class="skel"></div><div class="skel short"></div>
+              <button type="button" class="btn-text" id="mindCancel">Cancel</button>
+            </div>
+            <div class="sh-body" id="mindResult" hidden>
+              <p class="res-sum" id="resSummary"></p>
+              <ul class="res-list" id="resList"></ul>
+              <p class="muted small" id="resTip"></p>
+              <button type="button" class="btn-lime" id="resAdd"><svg class="ic"><use href="#i-check"/></svg><span id="resAddLabel">Add to today</span></button>
+              <button type="button" class="btn-text" id="resBack">Edit what I wrote</button>
+            </div>
+            <div class="sh-body" id="mindFirst" hidden>
+              <span class="s-label"><svg class="ic"><use href="#i-spark"/></svg>Your first step</span>
+              <p class="first-step" id="firstStepText"></p>
+              <p class="muted small" id="firstStepFor"></p>
+              <button type="button" class="btn-lime" id="firstGo"><svg class="ic"><use href="#i-play"/></svg>Start 5 min focus</button>
+              <button type="button" class="btn-text" id="firstSmaller">Make it smaller</button>
+            </div>
+            <div class="sh-body" id="mindLogin" hidden>
+              <p class="first-step">AI planning needs an account.</p>
+              <p class="muted">Open the demo account in one tap (full access, AI included), or log in with your own.</p>
+              <button type="button" class="btn-lime" id="mindDemo">Use the demo account</button>
+              <button type="button" class="btn-soft wide" data-open-account>Log in or create account</button>
+              <button type="button" class="btn-text" id="mindPlain2">Add as plain tasks instead</button>
+            </div>
+          </section>
+
+          <section class="sheet" id="sh-task" role="dialog" aria-modal="true" aria-labelledby="taskSheetTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="taskSheetTitle">Add task</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <form class="sh-body" id="taskForm" novalidate>
+              <label class="lbl" for="tTitle">Task</label>
+              <input id="tTitle" maxlength="80" autocomplete="off" placeholder="e.g. Finish lab report by Fri 5pm" required />
+              <span class="lbl" id="tMinLbl">About how long?</span>
+              <div class="chips" role="radiogroup" aria-labelledby="tMinLbl" id="tMinChips">
+                <button type="button" class="chip" role="radio" data-v="10">10m</button><button type="button" class="chip" role="radio" data-v="15">15m</button><button type="button" class="chip on" role="radio" data-v="30">30m</button><button type="button" class="chip" role="radio" data-v="60">1h</button><button type="button" class="chip" role="radio" data-v="90">1.5h</button>
+              </div>
+              <span class="lbl" id="tDayLbl">When</span>
+              <div class="chips" role="radiogroup" aria-labelledby="tDayLbl" id="tDayChips">
+                <button type="button" class="chip on" role="radio" data-v="0">Today</button><button type="button" class="chip" role="radio" data-v="1">Tomorrow</button><button type="button" class="chip" role="radio" data-v="none">Someday</button>
+                <label class="chip date-chip"><span>Pick date</span><input type="date" id="tDate" /></label>
+              </div>
+              <label class="toggle"><input type="checkbox" id="tHigh" /><span class="tg"></span><span>High priority</span></label>
+              <p class="muted small" id="tParsed" hidden></p>
+              <p class="err" id="tErr" role="alert" hidden></p>
+              <button type="submit" class="btn-lime" id="tSave"><svg class="ic"><use href="#i-check"/></svg><span>Add task</span></button>
+              <button type="button" class="btn-text danger" id="tDelete" hidden><svg class="ic"><use href="#i-trash"/></svg>Delete task</button>
+            </form>
+          </section>
+
+          <section class="sheet" id="sh-resched" role="dialog" aria-modal="true" aria-labelledby="reschedTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="reschedTitle">Move this task</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body">
+              <div class="stack" id="reschedOpts"></div>
+              <label class="lbl" for="reschedDate">Or pick a day</label>
+              <input type="date" id="reschedDate" />
+            </div>
+          </section>
+
+          <section class="sheet" id="sh-focuspick" role="dialog" aria-modal="true" aria-labelledby="fpTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="fpTitle">Start a focus</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body">
+              <span class="lbl" id="fpTaskLbl">Work on</span>
+              <div class="stack" id="fpTasks" role="radiogroup" aria-labelledby="fpTaskLbl"></div>
+              <span class="lbl" id="fpLenLbl">For</span>
+              <div class="chips" role="radiogroup" aria-labelledby="fpLenLbl" id="fpLen">
+                <button type="button" class="chip on" role="radio" data-v="5">5 min</button><button type="button" class="chip" role="radio" data-v="15">15 min</button><button type="button" class="chip" role="radio" data-v="25">25 min</button><button type="button" class="chip" role="radio" data-v="50">50 min</button>
+              </div>
+              <button type="button" class="btn-lime" id="fpGo"><svg class="ic"><use href="#i-play"/></svg>Start focus</button>
+            </div>
+          </section>
+
+          <section class="sheet" id="sh-invite" role="dialog" aria-modal="true" aria-labelledby="invTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="invTitle">Invite a friend</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body" id="invBody"></div>
+          </section>
+
+          <section class="sheet" id="sh-friend" role="dialog" aria-modal="true" aria-labelledby="frTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="frTitle">Friend</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body" id="frBody"></div>
+          </section>
+
+          <section class="sheet" id="sh-notes" role="dialog" aria-modal="true" aria-labelledby="ntTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="ntTitle">Notifications</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body" id="ntBody"></div>
+          </section>
+
+          <section class="sheet" id="sh-all" role="dialog" aria-modal="true" aria-labelledby="allTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="allTitle">All actions</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body stack">
+              <button type="button" class="row-btn" data-qa="plan"><svg class="ic"><use href="#i-sprout"/></svg>Plan my day with AI</button>
+              <button type="button" class="row-btn" data-qa="add"><svg class="ic"><use href="#i-check-sq"/></svg>Add a task</button>
+              <button type="button" class="row-btn" data-qa="focus"><svg class="ic"><use href="#i-timer"/></svg>Start a focus session</button>
+              <button type="button" class="row-btn" data-qa="invite"><svg class="ic"><use href="#i-user-plus"/></svg>Invite a friend</button>
+              <button type="button" class="row-btn" data-qa="progress"><svg class="ic"><use href="#i-chart"/></svg>See my progress</button>
+              <button type="button" class="row-btn" data-qa="account"><svg class="ic"><use href="#i-gear"/></svg>Account & settings</button>
+            </div>
+          </section>
+
+          <section class="sheet" id="sh-account" role="dialog" aria-modal="true" aria-labelledby="accTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="accTitle">Account & settings</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body" id="accBody"></div>
+          </section>
+
+          <section class="sheet" id="sh-stuck" role="dialog" aria-modal="true" aria-labelledby="stuckTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="stuckTitle">Stuck? Let's make it easier.</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body stack" id="stuckBody">
+              <button type="button" class="row-btn" data-stuck="smaller"><svg class="ic"><use href="#i-layers"/></svg>Make this step smaller</button>
+              <button type="button" class="row-btn" data-stuck="another"><svg class="ic"><use href="#i-spark"/></svg>Give me a different way in</button>
+              <button type="button" class="row-btn" data-stuck="breathe"><svg class="ic"><use href="#i-life"/></svg>Take a 1-minute reset</button>
+              <button type="button" class="row-btn" data-stuck="plan"><svg class="ic"><use href="#i-cal"/></svg>Adjust my remaining plan</button>
+              <p class="err" id="stuckErr" role="alert" hidden></p>
+            </div>
+          </section>
+
+          <section class="sheet" id="sh-env" role="dialog" aria-modal="true" aria-labelledby="envTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="envTitle">Focus space</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body">
+              <div class="envs" id="envList" role="radiogroup" aria-label="Environment"></div>
+              <label class="toggle"><input type="checkbox" id="setSound" /><span class="tg"></span><span>Ambient sound</span></label>
+              <label class="toggle"><input type="checkbox" id="setMotion" /><span class="tg"></span><span>Calm animation</span></label>
+            </div>
+          </section>
+
+          <!-- ============ FOCUS ============ -->
+          <section class="focus" id="focus" role="dialog" aria-modal="true" aria-labelledby="fTask" hidden data-env="aurora">
+            <div class="f-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="f-top">
+              <button type="button" class="f-chip" id="fEnv"><svg class="ic"><use href="#i-sound"/></svg><span id="fEnvName">Aurora</span></button>
+              <span class="f-with" id="fWith" hidden></span>
+            </div>
+            <div class="f-main" id="fRun">
+              <p class="f-label">Focusing on</p>
+              <h2 class="f-task" id="fTask">Task</h2>
+              <div class="f-ringwrap">
+                <svg viewBox="0 0 220 220" class="f-ring" aria-hidden="true">
+                  <defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c5f53d"/><stop offset="1" stop-color="#a98bff"/></linearGradient></defs>
+                  <circle cx="110" cy="110" r="96" class="fr-bg"/><circle cx="110" cy="110" r="96" class="fr-fg" id="fArc"/>
+                </svg>
+                <div class="f-time"><b id="fClock" role="timer" aria-live="off">5:00</b><span id="fState">remaining</span></div>
+              </div>
+              <div class="f-step" id="fStepBox">
+                <span class="f-label">Now</span>
+                <p id="fStep">Open what you need. That's it.</p>
+              </div>
+            </div>
+            <div class="f-main" id="fDoneView" hidden>
+              <div class="f-burst" aria-hidden="true"></div>
+              <h2 class="f-big">You started.<br/>That counts.</h2>
+              <p class="f-sub" id="fDoneSub">You focused for 5 min.</p>
+              <p class="f-reward" id="fReward"></p>
+            </div>
+            <div class="f-ctrls" id="fCtrls">
+              <div class="pair">
+                <button type="button" class="f-btn" id="fStuck"><svg class="ic"><use href="#i-life"/></svg>I'm stuck</button>
+                <button type="button" class="f-btn" id="fStepDone"><svg class="ic"><use href="#i-check"/></svg>Step done</button>
+              </div>
+              <button type="button" class="btn-lime" id="fPause"><svg class="ic"><use href="#i-pause"/></svg><span>Pause</span></button>
+              <div class="pair">
+                <button type="button" class="f-btn ghost" id="fPlus">+5 min</button>
+                <button type="button" class="f-btn ghost" id="fEnd"><svg class="ic"><use href="#i-stop"/></svg>End</button>
+              </div>
+            </div>
+            <div class="f-ctrls" id="fDoneCtrls" hidden>
+              <button type="button" class="btn-lime" id="fMore"><svg class="ic"><use href="#i-play"/></svg>Keep going, 5 more min</button>
+              <button type="button" class="f-btn wide" id="fRelay" hidden><svg class="ic"><use href="#i-send"/></svg><span>Invite <span id="fRelayName">your buddy</span> to start too</span></button>
+              <button type="button" class="f-btn wide ghost" id="fFinish">Finish for now</button>
+            </div>
+          </section>
+
+          <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" id="toastAct" hidden></button></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="d-onehand" aria-labelledby="ohTitle">
+      <h2 id="ohTitle">Built for one-handed use</h2>
+      <p>Every key action (focus, plan, collaborate, track progress) is within easy thumb reach.</p>
+      <ul>
+        <li><span><svg class="ic"><use href="#i-users"/></svg></span>Thumb-friendly navigation</li>
+        <li><span><svg class="ic"><use href="#i-layers"/></svg></span>Key actions in the bottom half</li>
+        <li><span><svg class="ic"><use href="#i-cal"/></svg></span>Bottom sheets, not pop-ups</li>
+      </ul>
+    </aside>
+  </main>
+
+  <script src="/when.js"></script>
+  <script src="district.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

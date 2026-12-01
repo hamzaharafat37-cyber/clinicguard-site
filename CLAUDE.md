@@ -55,6 +55,16 @@ Stripe needs only the secret key. The publishable key isn't used, because checko
 - Design: one-finger friendly on mobile (bottom tabs, big tap targets) and works well with a mouse. Dark mode uses `[data-theme]`.
 - Hamzah prefers short, direct, step-by-step explanations.
 
+## App demo (/demo/)
+- `demo/` is the mobile-first Lumio app that matches the approved design (Today, Planner, Together, Progress, plus a full-screen Focus). The homepage's "Open App Demo" buttons link here.
+- On desktop it renders inside a phone frame; at 600px wide or less it fills the screen like a native app.
+- Files: `demo/index.html` (markup plus icon sprite), `demo/app.css` (design tokens), `demo/app.js` (all logic), `demo/district.js` (isometric district SVG), `demo/art/*.svg`, `demo/fonts/` (self-hosted Plus Jakarta Sans, OFL).
+- Where data lives:
+  - Tasks and focus history: on the device, in `localStorage` under `lumio:demo:v1`.
+  - Accounts, AI and the buddy: the real APIs (`/api/auth`, `/api/plan`, `/api/step`, `/api/together`, `/api/checkout` with `from: 'demo'`).
+- Honesty rules: sample tasks and the demo friends Maya, Leo and Jin are labeled as samples or demo data. Progress, district level and achievements come only from real sessions.
+- Design review screenshots are in `design-review/`.
+
 ## Known gaps (not built yet)
 Password reset, automatic cross-device sync, push notifications, a browser extension, and staging verification of live integrations.
 

@@ -1,7 +1,7 @@
 // Lumio offline support: network first (always fresh when online), cached copy when offline.
 // API calls are never cached.
-const CACHE = 'lumio-v6';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'when.js', 'planning.js', 'privacy.html', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'lumio-v7';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'when.js', 'planning.js', 'privacy.html', 'manifest.webmanifest', 'icons/icon-192.png', 'demo/', 'demo/app.css', 'demo/app.js', 'demo/district.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -15,6 +15,6 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })
-      .catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined)))
+      .catch(() => caches.match(e.request).then(hit => hit || (e.request.mode === 'navigate' ? caches.match(url.pathname.startsWith('/demo') ? 'demo/' : 'index.html') : undefined)))
   );
 });
