@@ -34,7 +34,7 @@
         <a href="#how">How it works</a><a href="#tour">See it</a><a href="#together">Better Together</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
       </div>
       <div class="app-tabs app-only" aria-label="App">
-        <a href="#/now" data-tab="now">Today</a>
+        <a href="#/now" data-tab="now">Live</a>
         <a href="#/together" data-tab="together">Together <i class="dot" id="tabDot" hidden></i></a>
         <a href="#/world" data-tab="world">World</a>
         <a href="#/progress" data-tab="progress">Progress</a>
@@ -54,15 +54,15 @@
       <div class="container hero-grid">
         <div class="hero-copy rise">
 
-          <h1>Find your <em>first step.</em></h1>
-          <p class="lead">Tell Lumio what you’re putting off. Get one small step, give it five minutes, and invite a buddy if you want company.</p>
+          <h1>Make your <em>next move.</em></h1>
+          <p class="lead">See what fits the time you have. Begin with one clear action, and adapt as the work changes.</p>
           <form class="hero-form" id="heroForm" autocomplete="off">
             <label for="heroTask" class="sr-only">What's one thing you want to start?</label>
             <input class="input" id="heroTask" maxlength="300" placeholder="What's one thing you want to start?" />
             <button class="btn btn-primary" type="submit">Help me begin</button>
           </form>
           <div class="hero-explore">
-            <a href="#/now">Open Brain Dump</a>
+            <a href="#/now">Open Lumio Live</a>
             <a href="#/world">Explore the Night Atlas</a>
           </div>
           <p class="trust"><span>Free</span><span>No sign-up to try</span><span>Your buddy never sees your tasks</span></p>
@@ -72,6 +72,7 @@
           </div>
         </div>
         <section class="start-preview" aria-labelledby="previewTitle">
+          <div class="sample-signal" aria-hidden="true"><span id="sampleSignal">READY</span></div>
           <div class="preview-header"><h2 id="previewTitle">Try a sample task</h2><p>Interactive preview · No AI call</p></div>
           <div class="preview-options" role="group" aria-label="Sample tasks">
             <button type="button" data-preview="essay" aria-pressed="true">Write an essay</button>
@@ -84,6 +85,17 @@
             <button type="button" class="btn btn-primary" id="previewAction">Preview five-minute focus</button>
           </div>
         </section>
+      </div>
+    </section>
+
+    <section class="live-story" aria-labelledby="liveStoryTitle">
+      <div class="container">
+        <div class="story-instrument" aria-hidden="true"><div class="story-needle"></div><div class="story-core"></div></div>
+        <div class="story-copy">
+          <h2 id="liveStoryTitle">Your next move starts here.</h2>
+          <p>Set the time you have. Pick one move. Get help when the work changes.</p>
+          <a class="btn" href="#/now">Open Lumio Live</a>
+        </div>
       </div>
     </section>
 
@@ -198,11 +210,25 @@
   <!-- ===================== APP: START ===================== -->
   <section class="view app" data-view="now" hidden aria-labelledby="nowTitle">
     <div class="container app-wrap">
-      <div class="now-head rise">
-        <span class="greet" id="greet">Hey, welcome back.</span>
-        <h1 id="nowTitle">Today</h1>
-        <p class="sub">Pick one thing to begin.</p>
-      </div>
+      <section class="live-stage" aria-labelledby="nowTitle">
+        <div class="live-brief">
+          <div class="live-eyebrow"><span id="greet"></span><time id="liveDate"></time></div>
+          <h1 id="nowTitle">Lumio <em>Live</em></h1>
+          <div class="live-recommendation">
+            <p class="live-eyebrow">Your next move</p>
+            <h2 id="liveTask"></h2>
+            <p id="liveWhy"></p>
+            <button type="button" class="btn" id="liveStart">Start focus</button>
+            <a href="#brainStudio" class="live-text-link" id="liveCapture">Capture a task</a>
+          </div>
+        </div>
+        <div class="live-instrument">
+          <div class="live-dial" aria-hidden="true"><div><strong id="liveMinutes"></strong><span>MIN WINDOW</span></div></div>
+          <p id="liveWindow"></p>
+          <label for="liveBudget">Time you can give</label>
+          <select id="liveBudget" class="input"><option value="5">5 minutes</option><option value="15" selected>15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select>
+        </div>
+      </section>
 
       <!-- Moment B: one clear first step -->
       <div class="card first glass" id="planCard" hidden aria-live="polite">
@@ -628,7 +654,7 @@
 
   <!-- mobile thumb navigation -->
   <nav class="bottom-tabs app-only" aria-label="App">
-    <a href="#/now" data-tab="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Today</a>
+    <a href="#/now" data-tab="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Live</a>
     <a href="#/together" data-tab="together"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M10.5 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5"/></svg>Together<i class="dot" id="tabDot2" hidden></i></a>
     <a href="#/world" data-tab="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="m4 16 16-8"/></svg>World</a>
     <a href="#/progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="1.6"/><circle cx="12" cy="10" r="1.6"/><circle cx="18" cy="6" r="1.6"/><path d="M6 16l6-6 6-4" opacity=".5"/></svg>Progress</a>
@@ -645,7 +671,8 @@
     </div>
     <div class="focus-main" id="fMain">
       <span class="f-task" id="fTask"></span>
-      <p class="f-step" id="fStep"></p>
+      <p class="f-step" id="fStep" aria-live="polite"></p>
+      <ol id="executionSteps" class="execution-steps" aria-label="Task steps"></ol>
       <div class="orb" id="fRing" role="timer" aria-live="off">
         <i class="orb-glow"></i><i class="orb-core"></i>
         <svg class="orb-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle class="arc" id="fArc" cx="100" cy="100" r="92"/></svg>
@@ -656,9 +683,12 @@
         <button class="btn btn-light btn-lg" id="fDone">✓ Done with this step</button>
       </div>
       <div class="f-sub">
-        <button class="btn btn-quiet" id="fStuck">I'm stuck</button>
+        <label class="sr-only" for="fBlocker">What's blocking this step?</label>
+        <select id="fBlocker" class="input"><option value="">What’s blocking this step?</option><option value="unclear">The outcome is unclear</option><option value="large">The step feels too big</option><option value="missing">I’m missing something</option></select>
+        <button class="btn btn-quiet" id="fStuck">Adapt this step</button>
         <button class="btn btn-quiet" id="fDistracted">I got distracted</button>
       </div>
+      <p id="executionStatus" role="status"></p>
       <span class="f-count" id="fCount"></span>
       <div class="dots" id="fDots" aria-hidden="true"></div>
       <p class="kbd-hint" aria-hidden="true"><kbd>Enter</kbd> done · <kbd>Space</kbd> pause · <kbd>S</kbd> stuck · <kbd>D</kbd> distracted · <kbd>Esc</kbd> end</p>
@@ -674,6 +704,8 @@
       <div class="bloom" aria-hidden="true"><i></i><i></i><i></i></div>
       <h2 class="serif" id="fDoneTitle">You started. That counts.</h2>
       <p id="fDoneText"></p>
+      <dl class="completion-data"><div><dt>Time focused</dt><dd id="doneTime"></dd></div><div><dt>Steps this session</dt><dd id="doneSteps"></dd></div></dl>
+      <p id="doneNext"></p>
       <button class="btn btn-light btn-lg" id="fKeepGoing">Keep going · 5 more min</button>
       <div class="f-sub"><button class="btn btn-quiet" id="fBreak">Take a break</button><button class="btn btn-quiet" id="fFinish">Finish for now</button></div>
       <form class="reflect" id="reflectForm" hidden>
@@ -688,7 +720,7 @@
   <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
     <div class="intro-card glass">
       <div class="intro-slides">
-        <div class="slide on"><span class="intro-ico">🌱</span><h2 id="introTitle" class="serif">Starting is the hardest part.</h2><p>So we only help with that. Not your whole life. Just the first step.</p></div>
+        <div class="slide on"><span class="intro-ico">🌱</span><h2 id="introTitle" class="serif">Starting is the hardest part.</h2><p>Live helps you choose a next move, then work through it one step at a time.</p></div>
         <div class="slide"><span class="intro-ico">✨</span><h2 class="serif">Big task in. Tiny step out.</h2><p>Tell us what feels heavy. We'll find something you can do in five minutes.</p></div>
         <div class="slide"><span class="intro-ico">💜</span><h2 class="serif">Better together, if you want.</h2><p>Invite one person you trust to see that you showed up. Never what you're working on.</p></div>
       </div>

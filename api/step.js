@@ -52,6 +52,12 @@ module.exports = async function handler(req, res) {
   const step = clip(b.step, 200);
   if (task.length < 2) return res.status(400).json({ error: 'Tell me what you need to do first.' });
   if (action === 'smaller' && step.length < 2) return res.status(400).json({ error: 'Which step are you stuck on?' });
+  const blockers = {
+    unclear: 'Make the intended outcome concrete.',
+    large: 'Reduce the first action to a single tiny move.',
+    missing: 'Help identify and obtain the missing prerequisite before continuing.',
+  };
+  const guidance = Object.hasOwn(blockers, b.blocker) ? blockers[b.blocker] : '';
   const avoid = (Array.isArray(b.avoid) ? b.avoid : []).map(x => clip(x, 140)).filter(Boolean).slice(0, 6);
 
   if (L.limited(`ai:${L.clientIp(req)}`, 40, 60 * 60 * 1000)) return res.status(429).json({ error: 'Too many AI requests from this network. Try again later.' });
@@ -99,7 +105,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ step: alt, minutes: Math.max(1, Math.min(10, parseInt(out.minutes, 10) || 2)), aiLeft: left });
     }
     const text = await L.callClaude({
-      system: SMALLER, maxTokens: 600, kind: 'smaller', userId: user.id,
+      system: guidance ? SMALLER + '\n' + guidance : SMALLER, maxTokens: 600, kind: 'smaller', userId: user.id,
       user: `Task (user data): """${task}"""\nStuck on this step (user data): """${step}"""`,
     });
     const out = L.extractJson(text);

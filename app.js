@@ -10,7 +10,7 @@
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
   const MIN = 60000, DAY = 86400000, START_MIN = 5;
   const { parseWhen, formatWhen } = window.ComebackWhen;
-  const { availableToday, buildSchedule, localDraft } = window.LumioPlanning;
+  const { availableToday, buildSchedule, localDraft, recommendNext } = window.LumioPlanning;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const buzz = (ms = 12) => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* unsupported */ } };
   const typing = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
@@ -127,7 +127,7 @@
 
   /* ---------- router ---------- */
   const VIEWS = ['home', 'now', 'together', 'world', 'progress', 'account', 'join'];
-  const TITLES = { home: 'Lumio · Starting is easier together', now: 'Today · Lumio', together: 'Better Together · Lumio', world: 'Your world · Lumio', progress: 'Your beginnings · Lumio', account: 'Account · Lumio', join: 'You\'re invited · Lumio' };
+  const TITLES = { home: 'Lumio · Starting is easier together', now: 'Live · Lumio', together: 'Better Together · Lumio', world: 'Your world · Lumio', progress: 'Your beginnings · Lumio', account: 'Account · Lumio', join: 'You\'re invited · Lumio' };
   let current = null, joinToken = null;
   const route = () => {
     const h = location.hash; const isRoute = h.startsWith('#/');
@@ -174,6 +174,8 @@
   let previewingFocus = false;
 
   function renderPreview() {
+    $('.start-preview').classList.toggle('sample-focusing', previewingFocus);
+    $('#sampleSignal').textContent = previewingFocus ? '5:00' : 'READY';
     previewLabel.textContent = previewingFocus ? 'Focus preview · 5:00' : 'Your first step';
     previewStep.textContent = previewingFocus
       ? `Five minutes to begin. ${previewSteps[previewTask]}`
@@ -196,14 +198,39 @@
   const planCard = $('#planCard');
   const selected = () => { const t = byId(state.selectedId); return t && isOpen(t) && !isMissed(t) ? t : null; };
 
+  const liveBudget = $('#liveBudget');
+  const nextMove = () => recommendNext(openTasks(), Date.now(), Number(liveBudget.value), focusMinutes());
+  function renderLive() {
+    const { task, event, window, minutes } = nextMove();
+    const date = new Date();
+    $('#liveDate').dateTime = date.toISOString();
+    $('#liveDate').textContent = date.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    $('#liveMinutes').textContent = window;
+    $('.live-dial').style.setProperty('--window', (window * 6) + 'deg');
+    $('#liveWindow').textContent = window + ' min available' + (event ? ' · next event at ' + clock(event.dueAt) : ' · based on the time you set');
+    $('#liveTask').textContent = task ? task.title : window < 5 ? 'Keep this window clear.' : 'What needs your attention?';
+    $('#liveWhy').textContent = task
+      ? (task.dueAt ? 'Earliest deadline among your open tasks. ' : task.firstStartAt ? 'Pick up an unfinished task. ' : 'An open task you can begin now. ') + curStep(task).text
+      : window < 5 ? 'Save the next focus session for a longer window.' : 'Capture what’s on your mind to get a first step.';
+    $('#liveStart').hidden = !task;
+    $('#liveStart').textContent = 'Start focus · ' + minutes + ' min';
+  }
+  liveBudget.addEventListener('change', renderLive);
+  $('#liveCapture').addEventListener('click', event => { event.preventDefault(); $('#brainText').focus(); });
+  $('#liveStart').addEventListener('click', () => {
+    const { task, minutes } = nextMove();
+    if (task) startSession(task, minutes);
+    else renderLive();
+  });
+  setInterval(() => { if (current === 'now' && !document.hidden) renderLive(); }, 15000);
+
   function renderNow() {
-    const open = openTasks();
     const u = account.user;
     const first = !state.sessions.length && !state.tasks.length;
     $('#greet').textContent = first ? 'Hey there.' : u?.name ? `Hey ${u.name}, welcome back.` : 'Hey, welcome back.';
     $('#firstRun').hidden = !!selected();
     renderAskNote(); renderBuddyStrip(); renderUpNext(); renderMissed(); renderPlan(); renderList();
-    void open;
+    renderLive();
   }
 
   // rotating placeholder: calm, stops when the user is typing
@@ -520,24 +547,30 @@
   }
 
   // make a step smaller (AI, with a simple fallback)
-  async function makeSmaller(t, i) {
+  async function makeSmaller(t, i, blocker, valid = () => true) {
     const step = t.steps[i]; if (!step) return false;
     let pieces = null;
     let useAi = account.user && account.user.aiLeft > 0;
     if (useAi && !state.aiConsent) useAi = await askConsent();
     if (useAi) {
       toast('Making it smaller…');
-      const r = await post('/api/step', { action: 'smaller', task: t.title, step: step.text });
+      const r = await post('/api/step', { action: 'smaller', task: t.title, step: step.text, blocker });
       if (typeof r.data.aiLeft === 'number' && account.user) { account.user.aiLeft = r.data.aiLeft; renderAccount(); }
       if (r.ok && Array.isArray(r.data.steps)) pieces = r.data.steps;
     }
-    if (!pieces) pieces = ['Open what you need for this step. Just open it.', `Do only the first 2 minutes of: ${step.text.replace(/\.$/, '')}`];
+    const source = pieces ? 'ai' : 'local';
+    if (!valid() || t.steps[i] !== step || step.done) return false;
+    const localFirst = {
+      unclear: 'Write one sentence describing what done looks like for this step.',
+      missing: 'Identify the one resource or answer you need before you can continue.',
+    }[blocker];
+    if (!pieces) pieces = [localFirst || 'Open what you need for this step. Just open it.', `Do only the first 2 minutes of: ${step.text.replace(/\.$/, '')}`];
     const snap = JSON.stringify(t.steps);
     t.steps.splice(i, 1, ...pieces.map(text => ({ id: uid(), text, done: false })));
     if (i === 0) t.firstMinutes = 1;
     track('stuck'); save(); buzz(10);
     toast('Smaller now. Just the first bit.', { label: 'Undo', fn: () => { t.steps = JSON.parse(snap); save(); renderPlan(true); if (!F.el.hidden) paintFocus(); } });
-    return true;
+    return source;
   }
 
   const rescueAdvice = {
@@ -828,7 +861,7 @@
     if (!t.firstStartAt) t.firstStartAt = now;
     t.lastActiveAt = now;
     state.selectedId = t.id; state.dismissedResume = null;
-    state.session = { taskId: t.id, startedAt: now, endsAt: now + minutes * MIN, total: minutes * MIN, paused: false, left: 0, activeMs: 0, runSince: now };
+    state.session = { taskId: t.id, startedAt: now, endsAt: now + minutes * MIN, total: minutes * MIN, paused: false, left: 0, activeMs: 0, runSince: now, completedSteps: 0 };
     save(); track('session_started'); buzz(14);
     shareFocus('start', minutes);
     openFocus();
@@ -841,6 +874,8 @@
     F.el.hidden = false; document.body.classList.add('focusing');
     for (const region of $$('body > .skip, body > .site-header, body > main, body > .bottom-tabs')) region.inert = true;
     $('#reflectForm').hidden = true;
+    $('#executionStatus').textContent = '';
+    $('#fBlocker').value = '';
     paintWitness(); paintFocus(); showPanel('main');
     clearInterval(tick); tick = setInterval(onTick, 250); onTick();
   }
@@ -859,6 +894,13 @@
     const stepEl = $('#fStep');
     stepEl.textContent = (t.steps[i] || t.steps[t.steps.length - 1]).text || 'Do the next small thing.';
     stepEl.classList.remove('swap'); void stepEl.offsetWidth; stepEl.classList.add('swap');
+    $('#executionSteps').replaceChildren(...t.steps.map((step, index) => {
+      const item = document.createElement('li');
+      item.textContent = step.text;
+      if (step.done) { item.className = 'done'; item.textContent = 'Completed: ' + step.text; }
+      else if (index === i) item.setAttribute('aria-current', 'step');
+      return item;
+    }));
     $('#fDots').innerHTML = t.steps.map((x, k) => `<i class="${x.done ? 'done' : k === i ? 'cur' : ''}"></i>`).join('');
   }
 
@@ -883,10 +925,13 @@
   function showComplete(reason) {
     const s = sess(); const t = s && byId(s.taskId); if (!t) return;
     pause();
-    const m = Math.max(1, mins(activeMs()));
+    const duration = Math.max(0, activeMs());
     const allDone = curIndex(t) >= t.steps.length;
-    $('#fDoneTitle').textContent = allDone ? 'That\'s done. You followed through.' : 'You started. That counts.';
-    $('#fDoneText').textContent = allDone ? `"${t.title}" is finished.` : reason === 'early' ? `You showed up for ${m} min. That's real.` : `You gave it ${m} minute${m === 1 ? '' : 's'}. Want to keep going?`;
+    $('#fDoneTitle').textContent = allDone ? 'Task complete.' : 'Progress saved.';
+    $('#fDoneText').textContent = t.title;
+    $('#doneTime').textContent = fmt(duration);
+    $('#doneSteps').textContent = s.completedSteps || 0;
+    $('#doneNext').textContent = allDone ? 'Return to Live for your next move.' : 'Next: ' + curStep(t).text;
     $('#fKeepGoing').hidden = allDone; $('#fBreak').hidden = allDone;
     $('#fFinish').textContent = allDone ? 'Back to my list' : 'Finish for now';
     $('#reflectForm').hidden = true;
@@ -914,8 +959,13 @@
   }
 
   function completeStep() {
+    if ($('#fStuck').disabled) return;
     const s = sess(); const t = s && byId(s.taskId); if (!t) return;
-    const i = curIndex(t); if (t.steps[i]) t.steps[i].done = true;
+    const i = curIndex(t);
+    if (t.steps[i]) {
+      t.steps[i].done = true;
+      s.completedSteps = (s.completedSteps || 0) + 1;
+    }
     track('step_done'); buzz([10, 30, 14]);
     const r = $('#fDone').getBoundingClientRect(); burst(r.left + r.width / 2, r.top);
     if (curIndex(t) >= t.steps.length) { t.finishedAt = Date.now(); save(); track('task_finished'); return showComplete('finished'); }
@@ -943,9 +993,12 @@
     if (button.disabled) return;
     const wasPaused = s.paused;
     pause(); button.disabled = true;
-    await makeSmaller(t, Math.min(curIndex(t), t.steps.length - 1));
+    const blocker = $('#fBlocker').value;
+    $('#executionStatus').textContent = 'Adapting your current step…';
+    const source = await makeSmaller(t, curIndex(t), blocker, () => sess() === s && activePanel() === 'main');
     button.disabled = false;
     if (sess() !== s || activePanel() !== 'main') return;
+    $('#executionStatus').textContent = source === 'ai' ? 'Claude adapted your step.' : source === 'local' ? 'Used a local suggestion to adapt your step.' : 'The step changed before Lumio could adapt it.';
     paintFocus();
     if (!wasPaused) resume();
     showPanel('main');

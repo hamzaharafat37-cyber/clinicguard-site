@@ -36,7 +36,19 @@
     });
   }
 
-  const planning = { availableToday, buildSchedule, localDraft };
+  function recommendNext(tasks, now, declared, preferred) {
+    const event = tasks.filter(task => task.kind === 'event' && task.dueAt >= now)
+      .sort((a, b) => a.dueAt - b.dueAt)[0];
+    const limit = event ? Math.floor((event.dueAt - now) / MINUTE) : Infinity;
+    const window = Math.min(availableToday(now, declared), limit);
+    const task = window < 5 ? null : tasks.filter(item => item.kind === 'task' && item.steps?.some(step => !step.done))
+      .sort((a, b) => (a.dueAt ?? Infinity) - (b.dueAt ?? Infinity) ||
+        Number(Boolean(b.firstStartAt)) - Number(Boolean(a.firstStartAt)) ||
+        (a.estMinutes ?? Infinity) - (b.estMinutes ?? Infinity))[0];
+    return { event, window, task, minutes: task ? Math.min(window, preferred) : 0 };
+  }
+
+  const planning = { availableToday, buildSchedule, localDraft, recommendNext };
   if (typeof module !== 'undefined') module.exports = planning;
   else window.LumioPlanning = planning;
 })();

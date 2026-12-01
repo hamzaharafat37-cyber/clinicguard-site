@@ -81,8 +81,9 @@ test('AI breakdown requires login and returns validated steps', async () => {
   assert.deepEqual(r.body.steps, ['Open the prompt', 'Write 3 bullets', 'Draft intro']); // blanks + duplicates removed
   assert.equal(r.body.estMinutes, 600); // clamped
   assert.equal(r.body.aiLeft, 4);
-  const sm = await call(step(), { body: { action: 'smaller', task: 'essay', step: 'Draft intro' }, cookie: cookieOf(s), ip: '9.9.9.1' });
+  const sm = await call(step(), { body: { action: 'smaller', task: 'essay', step: 'Draft intro', blocker: 'missing' }, cookie: cookieOf(s), ip: '9.9.9.1' });
   assert.equal(sm.body.steps.length, 2);
+  assert.match(mock.aiRequest.system, /missing prerequisite/);
   const usage = await db.query('select count(*)::int c from ai_usage');
   assert.ok(usage.rows[0].c >= 2);
 });
