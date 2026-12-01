@@ -21,6 +21,8 @@ Live: https://clinicguard-site.vercel.app
 - **Mouse and keyboard**: hover states, drag to reorder, `N` or `/` to add, and in focus mode `Enter` done, `Space` pause, `S` stuck, `D` distracted, `Esc` stop.
 - **Works offline and installs like an app**: service worker (`sw.js`, network first, never caches `/api`) and `manifest.webmanifest`. On iPhone: Share → Add to Home Screen.
 - **Progress**: started this week, finished, median time to start, comebacks.
+- **World** (`#/world`): earn a star for each day you start a focus session and choose a planet color.
+- **Private circles** (`#/together`): invite account holders with a private code and share one five-minute countdown.
 - **Account** (`#/account`): sign up / log in (Neon), Stripe upgrade, your-data table, export, erase device data, delete account.
 - **Labs** (`/legacy/`): the old planner + Guard (breach check, devices), kept for reference.
 
@@ -28,11 +30,12 @@ Live: https://clinicguard-site.vercel.app
 
 | Where | What |
 |---|---|
-| Browser (localStorage `comeback:v1`) | Tasks, steps, sessions, recoveries |
+| Browser (localStorage `comeback:v1`) | Tasks, steps, sessions, preferences, World stars, recoveries |
+| Neon `task_backups` (optional) | Tasks and steps saved manually through the Account page |
 | Neon (only with an account) | Email, scrypt password hash, plan, today's AI count, sessions |
 | Neon `events` | Event name + random browser id + user id + time. Never task text |
 | Neon `ai_usage` | Token counts per AI call, for cost tracking. Never content |
-| Anthropic | Only the task/step text sent when the user taps an AI button |
+| Anthropic | Task, step, Brain Dump text, or an attachment the user submits for AI help |
 
 ## Limits and pricing
 
@@ -46,9 +49,14 @@ Live: https://clinicguard-site.vercel.app
 | `DATABASE_URL` | Neon (added automatically when Neon is connected) |
 | `ANTHROPIC_API_KEY` | Claude for AI steps |
 | `STRIPE_SECRET_KEY` | Stripe Checkout (`sk_test_...` for testing) |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for the subscription webhook |
 | `PRICE_CENTS` | Optional, default `699` ($6.99 a month) |
 
 Tables are created automatically. Demo account `demo@demo.com` / `password123!` is created automatically with paid access and can't be deleted.
+
+## Local preview
+
+Run `npm ci`, then `npm run dev`. Open http://127.0.0.1:8766. The preview uses an in-memory PostgreSQL database and resets local server accounts when it restarts. Browser tasks remain in that browser's local storage. Guest flows and local accounts work without provider credentials.
 
 ## Tests
 
@@ -72,9 +80,10 @@ SELECT id, email, plan, created_at FROM users ORDER BY id;
 ## Known limits
 
 - No password reset yet (needs an email service).
-- No Stripe webhook yet: payment is confirmed when the buyer returns to the site.
+- Subscription reconciliation needs a Stripe event destination pointing at `/api/stripe-webhook`. Subscribe to `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and subscription `created`, `updated`, `deleted`, `paused`, and `resumed` events. Configure the signing secret for the matching environment. Without it, the existing Checkout return flow still applies.
+- The shared classroom account can open Checkout with a Stripe test key. Buddy connections are available with personal accounts.
 - The web app can't see or block other apps or sites. The browser extension is the next step.
-- Tasks don't sync across devices yet.
+- Accounts support manual task backup and restore across devices. Automatic sync is still pending.
 
 ## Lumio Together (buddy system)
 

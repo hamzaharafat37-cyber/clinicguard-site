@@ -22,9 +22,11 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
   - `auth.js` handles login, signup, logout and account delete.
   - `step.js` handles the AI actions: `breakdown`, `smaller`, `another`.
   - `together.js` is the buddy system.
-  - `checkout.js` is Stripe Checkout over REST, sold as the Lumio Plus subscription at $6.99/month (`mode=subscription`). Payment is verified on return using `client_reference_id`. Without a webhook, a canceled subscription doesn't downgrade the account.
+  - `checkout.js` is Stripe Checkout over REST, sold as the Lumio Plus subscription at $6.99/month (`mode=subscription`). Payment is verified on return using `client_reference_id`. When configured, `stripe-webhook.js` reconciles access against Stripe subscription state.
   - `event.js` is anonymous analytics with a whitelist of event names.
-  - `plan.js` is legacy but still in use.
+  - `plan.js` serves Today and Labs. It drafts plans from text or selected PNG, JPEG, or PDF files.
+  - `circles.js` provides private invite codes, membership, and a shared timer.
+  - `tasks.js` supports opt-in account backups with revision checks.
 - Database: Neon Postgres via `@neondatabase/serverless` (`neon(url).query(text, params)`). The schema is additive only: `CREATE IF NOT EXISTS` and `ALTER ... ADD COLUMN IF NOT EXISTS`.
 - AI: `claude-haiku-5-5` via the Anthropic Messages API, called from the server only. Usage logs record token counts only, never content.
   - Quota limits: free 5 a day, paid 100 a day.
@@ -54,7 +56,7 @@ Stripe needs only the secret key. The publishable key isn't used, because checko
 - Hamzah prefers short, direct, step-by-step explanations.
 
 ## Known gaps (not built yet)
-Password reset, Stripe webhook, push notifications, syncing tasks across devices, a browser extension.
+Password reset, automatic cross-device sync, push notifications, a browser extension, and staging verification of live integrations.
 
 ## Naming note
 "Lumio" is also a registered trademark of SMART Technologies (education software), so the name may change again before a public launch.

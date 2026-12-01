@@ -5,7 +5,7 @@
 //   POST /api/together?action=revoke | accept | decline | disconnect | prefs | focus | ack | nudge | together | seen
 //
 // Privacy rules enforced here:
-// - Tasks, steps, notes and AI text never reach this server, so they can't be shared.
+// - This endpoint never reads tasks, steps, notes, or AI text.
 // - Your focus status is stored ONLY while you have a buddy AND sharing is on. Turning sharing off clears it.
 // - A buddy is always derived from the caller's own active link. You can't query anyone else.
 // - Nudges and "start together" requests: max one per 30 minutes per person (checked here, not in the browser),
@@ -78,6 +78,14 @@ module.exports = async function handler(req, res) {
     /* ---------- everything else needs an account ---------- */
     const me = await L.currentUser(req);
     if (!me) return res.status(401).json({ error: 'Log in to use Comeback Together.', needLogin: true });
+
+    if (me.email === L.DEMO_EMAIL) {
+      if (action !== 'status') return res.status(403).json({ error: 'Use your own account to connect with a buddy.' });
+      return res.status(200).json({
+        demo: true, buddy: null, invite: null, inbox: [],
+        me: { name: 'Demo', shareStatus: false, allowNudges: false },
+      });
+    }
 
     if (action === 'status') {
       const buddy = await buddyOf(me.id);
@@ -154,6 +162,9 @@ module.exports = async function handler(req, res) {
       const inv = (await L.q(`SELECT id, inviter_id, status, expires_at FROM buddy_invites WHERE token_hash = $1`, [L.sha(token)]))[0];
       if (!inv || inv.status !== 'pending' || new Date(inv.expires_at).getTime() < Date.now()) return res.status(410).json({ error: 'This invite is no longer valid. Ask for a new link.' });
       if (inv.inviter_id === me.id) return res.status(400).json({ error: 'That\'s your own invite. Send it to someone you trust.' });
+      const block = await L.q(`SELECT 1 FROM buddy_blocks
+        WHERE (blocker = $1 AND blocked = $2) OR (blocker = $2 AND blocked = $1)`, [me.id, inv.inviter_id]);
+      if (block.length) return res.status(403).json({ error: 'This connection is unavailable.' });
       if (await activeLink(me.id)) return res.status(409).json({ error: 'You already have a buddy. Disconnect first to accept this one.' });
       if (await activeLink(inv.inviter_id)) return res.status(409).json({ error: 'They already connected with someone else.' });
       const name = cleanName(b.name);
@@ -163,8 +174,23 @@ module.exports = async function handler(req, res) {
       const claimed = await L.q(`UPDATE buddy_invites SET status = 'accepted', responded_at = now(), accepted_by = $1 WHERE id = $2 AND status = 'pending' RETURNING id`, [me.id, inv.id]);
       if (!claimed.length) return res.status(410).json({ error: 'This invite was already used.' });
       await L.q(`INSERT INTO buddy_links (user_a, user_b) VALUES ($1, $2)`, [inv.inviter_id, me.id]);
-      await L.q('UPDATE users SET share_status = $1 WHERE id = $2', [b.shareStatus !== false, me.id]);
+      await L.q('UPDATE users SET share_status = $1 WHERE id = $2', [b.shareStatus === true, me.id]);
       await L.q(`INSERT INTO buddy_signals (kind, from_user, to_user) VALUES ('joined', $1, $2)`, [me.id, inv.inviter_id]);
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === 'block') {
+      const buddy = await buddyOf(me.id);
+      if (!buddy) return res.status(404).json({ error: 'No buddy connected.' });
+      await L.q(`WITH blocked AS (
+          INSERT INTO buddy_blocks (blocker, blocked) VALUES ($1, $2) ON CONFLICT DO NOTHING
+        ), disconnected AS (
+          UPDATE buddy_links SET ended_at = now() WHERE id = $3 AND ended_at IS NULL
+        ), cleared_signals AS (
+          DELETE FROM buddy_signals
+          WHERE (from_user = $1 AND to_user = $2) OR (from_user = $2 AND to_user = $1)
+        )
+        DELETE FROM focus_status WHERE user_id IN ($1, $2)`, [me.id, buddy.id, buddy.linkId]);
       return res.status(200).json({ ok: true });
     }
 

@@ -32,15 +32,18 @@ module.exports = async function handler(req, res) {
       const pw = String(L.body(req).password || '');
       const rows = await L.q('SELECT password_hash FROM users WHERE id = $1', [user.id]);
       if (!rows.length || !L.verifyPassword(pw, rows[0].password_hash)) return res.status(401).json({ error: 'Wrong password.' });
-      await L.q('UPDATE events SET user_id = NULL WHERE user_id = $1', [user.id]);
-      await L.q('UPDATE ai_usage SET user_id = NULL WHERE user_id = $1', [user.id]);
-      await L.q('DELETE FROM users WHERE id = $1', [user.id]); // sessions are removed by ON DELETE CASCADE
+      await L.q(`WITH anonymized_events AS (
+        UPDATE events SET user_id = NULL WHERE user_id = $1
+      ), anonymized_ai_usage AS (
+        UPDATE ai_usage SET user_id = NULL WHERE user_id = $1
+      )
+      DELETE FROM users WHERE id = $1`, [user.id]);
       await L.destroySession(req, res);
       return res.status(200).json({ user: null, deleted: true });
     }
 
     if (action === 'signup' || action === 'login') {
-      if (L.limited(`auth:${L.clientIp(req)}`, 20, 10 * 60 * 1000)) {
+      if (await L.authLimited(L.clientIp(req))) {
         return res.status(429).json({ error: 'Too many attempts. Wait a few minutes and try again.' });
       }
       const b = L.body(req);

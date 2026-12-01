@@ -130,3 +130,14 @@ test('decline and revoke', async () => {
   assert.equal((await tg('accept', C, { token: t3 })).status, 410);
   assert.equal((await tg('preview', '', {}, 'GET', { token: 'not-a-real-token-at-all-xx' })).body.valid, false);
 });
+
+test('blocking disconnects a buddy and prevents reconnecting with a new invite', async () => {
+  const invite = await tg('invite', A);
+  const newToken = invite.body.url.split('#/join/')[1];
+  assert.equal((await tg('accept', B, { token: newToken, name: 'Sam', shareStatus: true })).status, 200);
+  assert.equal((await tg('block', A)).status, 200);
+  assert.equal((await tg('status', B, {}, 'GET')).body.buddy, null);
+  const another = await tg('invite', A);
+  assert.equal((await tg('accept', B, { token: another.body.url.split('#/join/')[1], name: 'Sam' })).status, 403);
+  assert.equal((await tg('status', A, {}, 'GET')).body.buddy, null);
+});

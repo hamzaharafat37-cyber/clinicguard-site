@@ -79,12 +79,24 @@ function ensureSchema() {
         ok BOOLEAN NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`);
+      await q(`CREATE TABLE IF NOT EXISTS task_backups (
+        user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        tasks JSONB NOT NULL, revision INT NOT NULL DEFAULT 1,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`);
+      await q(`CREATE TABLE IF NOT EXISTS auth_attempts (
+        key TEXT PRIMARY KEY, window_id BIGINT NOT NULL, attempts INT NOT NULL
+      )`);
+      await q(`DELETE FROM auth_attempts WHERE window_id < floor(extract(epoch FROM now()) / 600) - 1`);
       await q(`DELETE FROM sessions WHERE expires_at < now()`);
       // Comeback Together (buddy system). Additive changes only.
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`);
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS share_status BOOLEAN NOT NULL DEFAULT false`);
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS allow_nudges BOOLEAN NOT NULL DEFAULT true`);
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription TEXT`);
+      await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_subscription_created BIGINT`);
+      await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS stripe_sync_version BIGINT`);
+      await q(`CREATE SEQUENCE IF NOT EXISTS stripe_sync_seq`);
       await q(`CREATE TABLE IF NOT EXISTS buddy_invites (
         id BIGSERIAL PRIMARY KEY,
         token_hash TEXT UNIQUE NOT NULL,
@@ -101,6 +113,21 @@ function ensureSchema() {
         user_b INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         ended_at TIMESTAMPTZ
+      )`);
+      await q(`CREATE TABLE IF NOT EXISTS focus_circles (
+        id TEXT PRIMARY KEY, owner_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL, invite_hash TEXT UNIQUE NOT NULL, invite_expires TIMESTAMPTZ NOT NULL,
+        focus_end TIMESTAMPTZ, created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`);
+      await q(`CREATE TABLE IF NOT EXISTS circle_members (
+        circle_id TEXT NOT NULL REFERENCES focus_circles(id) ON DELETE CASCADE,
+        user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        PRIMARY KEY (circle_id, user_id)
+      )`);
+      await q(`CREATE TABLE IF NOT EXISTS buddy_blocks (
+        blocker INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        blocked INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        PRIMARY KEY (blocker, blocked)
       )`);
       await q(`CREATE TABLE IF NOT EXISTS focus_status (
         user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -212,12 +239,13 @@ async function callClaude({ system, user, maxTokens = 1500, kind, userId }) {
   if (!key) { const e = new Error('AI is not set up yet: ANTHROPIC_API_KEY is missing on the server.'); e.status = 503; throw e; }
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
+    signal: AbortSignal.timeout(20_000),
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({ model: MODEL, max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] }),
   });
   const data = await r.json().catch(() => ({}));
   const usage = data.usage || {};
-  q('INSERT INTO ai_usage (user_id, kind, input_tokens, output_tokens, ok) VALUES ($1, $2, $3, $4, $5)',
+  await q('INSERT INTO ai_usage (user_id, kind, input_tokens, output_tokens, ok) VALUES ($1, $2, $3, $4, $5)',
     [userId || null, kind, usage.input_tokens || null, usage.output_tokens || null, r.ok]).catch(() => {});
   if (!r.ok) {
     console.error('Anthropic API error:', r.status, data?.error?.type || '');
@@ -252,6 +280,17 @@ function limited(key, max, windowMs) {
   list.push(now); buckets.set(key, list); return false;
 }
 
+async function authLimited(ip) {
+  const [{ attempts }] = await q(`INSERT INTO auth_attempts AS current (key, window_id, attempts)
+    VALUES ($1, floor(extract(epoch FROM now()) / 600), 1)
+    ON CONFLICT (key) DO UPDATE
+    SET window_id = EXCLUDED.window_id,
+        attempts = CASE WHEN current.window_id = EXCLUDED.window_id
+          THEN LEAST(current.attempts + 1, 21) ELSE 1 END
+    RETURNING attempts`, [sha(ip)]);
+  return attempts > 20;
+}
+
 function siteOrigin(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const proto = req.headers['x-forwarded-proto'] || (isLocal(req) ? 'http' : 'https');
@@ -260,5 +299,5 @@ function siteOrigin(req) {
 
 module.exports = {
   getSql, q, ensureSchema, hashPassword, verifyPassword, createSession, destroySession, currentUser,
-  sha, publicUser, aiUsedToday, todayStr, reserveAi, refundAi, callClaude, extractJson, aiLimit, PAID_AI_PER_DAY, body, clientIp, limited, siteOrigin, FREE_AI_PER_DAY, DEMO_EMAIL,
+  sha, publicUser, aiUsedToday, todayStr, reserveAi, refundAi, callClaude, extractJson, aiLimit, PAID_AI_PER_DAY, body, clientIp, limited, authLimited, siteOrigin, FREE_AI_PER_DAY, DEMO_EMAIL,
 };

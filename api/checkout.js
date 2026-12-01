@@ -5,23 +5,11 @@
 //      the publishable key isn't used because we redirect to Stripe's hosted checkout page.
 //      PRICE_CENTS (optional, default 699 = $6.99 a month)
 //      STRIPE_TAX_CODE (optional, default txcd_10103000 = SaaS, personal use)
-// Known gap: without a Stripe webhook, a canceled subscription doesn't downgrade the account automatically.
+// With STRIPE_WEBHOOK_SECRET configured, the signed webhook manages access.
 
 const L = require('./_lib');
 
-async function stripe(path, method, params) {
-  const r = await fetch(`https://api.stripe.com/v1/${path}`, {
-    method,
-    headers: {
-      Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: params ? new URLSearchParams(params).toString() : undefined,
-  });
-  const data = await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(data?.error?.message || `Stripe ${r.status}`); e.status = r.status; throw e; }
-  return data;
-}
+const { stripe } = require('./_stripe');
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -35,8 +23,13 @@ module.exports = async function handler(req, res) {
     const user = await L.currentUser(req);
     if (!user) return res.status(401).json({ error: 'Log in first so we can attach Lumio Plus to your account.' });
 
+    const isDemo = user.email === L.DEMO_EMAIL;
+    if (isDemo && !/^(sk|rk)_test_/.test(process.env.STRIPE_SECRET_KEY)) {
+      return res.status(403).json({ error: 'Demo checkout is available in the Stripe test environment.' });
+    }
+
     if (action === 'create') {
-      if (user.plan === 'personal' && user.email !== L.DEMO_EMAIL) return res.status(200).json({ already: true });
+      if (user.plan === 'personal' && !isDemo) return res.status(200).json({ already: true });
       const cents = Math.max(50, parseInt(process.env.PRICE_CENTS || '699', 10) || 699);
       const origin = L.siteOrigin(req);
       const session = await stripe('checkout/sessions', 'POST', {
@@ -66,6 +59,10 @@ module.exports = async function handler(req, res) {
       if (String(s.client_reference_id) !== String(user.id)) return res.status(403).json({ error: 'That payment belongs to a different account.' });
       if (s.payment_status !== 'paid') return res.status(402).json({ error: 'Payment not completed yet.' });
       const subId = typeof s.subscription === 'string' ? s.subscription : (s.subscription && s.subscription.id) || null;
+      if (isDemo) return res.status(200).json({ user: L.publicUser(user) });
+      if (process.env.STRIPE_WEBHOOK_SECRET) {
+        return res.status(200).json({ user: L.publicUser(user), pending: user.plan !== 'personal' });
+      }
       await L.q(`UPDATE users SET plan = 'personal', paid_at = now(), stripe_session = $1, stripe_subscription = COALESCE($3, stripe_subscription) WHERE id = $2`, [sessionId, user.id, subId]);
       const rows = await L.q('SELECT id, email, plan, ai_day, ai_count, display_name FROM users WHERE id = $1', [user.id]);
       return res.status(200).json({ user: L.publicUser(rows[0]) });

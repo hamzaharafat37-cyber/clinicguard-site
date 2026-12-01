@@ -10,6 +10,7 @@
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
   const MIN = 60000, DAY = 86400000, START_MIN = 5;
   const { parseWhen, formatWhen } = window.ComebackWhen;
+  const { availableToday, buildSchedule, localDraft } = window.LumioPlanning;
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const buzz = (ms = 12) => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* unsupported */ } };
   const typing = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
@@ -20,6 +21,7 @@
   let state;
   try { state = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { state = fresh(); }
   state.sessions = state.sessions || []; state.reflections = state.reflections || [];
+  const focusMinutes = () => state.preferences?.enabled && [5, 10, 25].includes(state.preferences.focus) ? state.preferences.focus : START_MIN;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage full or blocked */ } };
 
   /* ---------- theme ---------- */
@@ -124,8 +126,8 @@
   state.tasks.forEach(t => { t.kind = t.kind || 'task'; if (t.dueAt === undefined) t.dueAt = null; t.rejected = t.rejected || []; });
 
   /* ---------- router ---------- */
-  const VIEWS = ['home', 'now', 'together', 'progress', 'account', 'join'];
-  const TITLES = { home: 'Lumio · Starting is easier together', now: 'Start · Lumio', together: 'Better Together · Lumio', progress: 'Your beginnings · Lumio', account: 'Account · Lumio', join: 'You\'re invited · Lumio' };
+  const VIEWS = ['home', 'now', 'together', 'world', 'progress', 'account', 'join'];
+  const TITLES = { home: 'Lumio · Starting is easier together', now: 'Today · Lumio', together: 'Better Together · Lumio', world: 'Your world · Lumio', progress: 'Your beginnings · Lumio', account: 'Account · Lumio', join: 'You\'re invited · Lumio' };
   let current = null, joinToken = null;
   const route = () => {
     const h = location.hash; const isRoute = h.startsWith('#/');
@@ -140,7 +142,8 @@
       document.title = TITLES[name];
       if (name !== 'now') $('#intro').hidden = true;
       if (name === 'now') { renderNow(); maybeIntro(); }
-      if (name === 'together') renderTogether();
+      if (name === 'together') { renderTogether(); refreshCircles(); }
+      if (name === 'world') renderWorld();
       if (name === 'progress') renderProgress();
       if (name === 'account') renderLedger();
       if (name === 'join') renderJoin();
@@ -156,6 +159,37 @@
     const v = $('#heroTask').value.trim();
     location.hash = '#/now';
     if (v) { $('#askInput').value = v; $('#heroTask').value = ''; createFromAsk(); } else setTimeout(() => $('#askInput').focus(), 60);
+  });
+
+  const previewSteps = {
+    essay: 'Open the essay prompt and read the first question.',
+    study: 'Open your notes and pick one example to review.',
+    email: 'Open the email and write one sentence you want to send.',
+  };
+  const previewOptions = $$('[data-preview]');
+  const previewStep = $('#previewStep');
+  const previewLabel = $('#previewLabel');
+  const previewAction = $('#previewAction');
+  let previewTask = 'essay';
+  let previewingFocus = false;
+
+  function renderPreview() {
+    previewLabel.textContent = previewingFocus ? 'Focus preview · 5:00' : 'Your first step';
+    previewStep.textContent = previewingFocus
+      ? `Five minutes to begin. ${previewSteps[previewTask]}`
+      : previewSteps[previewTask];
+    previewAction.textContent = previewingFocus ? 'Back to the first step' : 'Preview five-minute focus';
+  }
+
+  previewOptions.forEach(button => button.addEventListener('click', () => {
+    previewTask = button.dataset.preview;
+    previewingFocus = false;
+    previewOptions.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+    renderPreview();
+  }));
+  previewAction.addEventListener('click', () => {
+    previewingFocus = !previewingFocus;
+    renderPreview();
   });
 
   /* ---------- START screen ---------- */
@@ -263,7 +297,7 @@
     if (ft.textContent !== step.text) { ft.textContent = step.text; if (animate && !reduceMotion) { ft.classList.remove('swap'); void ft.offsetWidth; ft.classList.add('swap'); } }
     const m = ci === 0 && t.firstMinutes ? t.firstMinutes : START_MIN;
     $('#firstMeta').textContent = `⏱ about ${m} minute${m === 1 ? '' : 's'}${t.dueAt ? ` · ${t.kind === 'event' ? '📅' : '⏰'} ${formatWhen(t.dueAt, new Date(), t.dayOnly)}` : ''}`;
-    $('#startBtn').textContent = ci === 0 ? 'Start now' : 'Continue now';
+    $('#startBtn').textContent = (ci === 0 ? 'Start' : 'Continue') + ' · ' + focusMinutes() + ' min';
     $('#stepCount').textContent = `(${t.steps.length} steps)`;
     $('#planWhen').value = t.dueAt ? toLocalInput(t.dueAt) : '';
     $('#clearWhen').hidden = !t.dueAt;
@@ -292,6 +326,7 @@
       const meta = [];
       if (t.dueAt) meta.push(`<span class="tchip${t.kind === 'event' ? ' ev' : ''}">${t.kind === 'event' ? '📅' : '⏰'} ${esc(formatWhen(t.dueAt, new Date(), t.dayOnly))}</span>`);
       if (t.kind !== 'event') meta.push(t.firstStartAt ? `Step ${Math.min(ci + 1, t.steps.length)} of ${t.steps.length}` : 'Not started yet');
+      if (t.scheduledAt && dayKey(t.scheduledAt) === dayKey(Date.now())) meta.push('Planned ' + esc(clock(t.scheduledAt)));
       return `<li class="task" data-id="${t.id}">
         <button type="button" class="handle" aria-label="Reorder ${esc(t.title)}. Use arrow keys." data-handle>⋮⋮</button>
         <button type="button" class="check" aria-label="Mark ${esc(t.title)} done" data-check>${CHECK_SVG}</button>
@@ -337,7 +372,7 @@
   }
 
   // first-step actions
-  $('#startBtn').addEventListener('click', () => { const t = selected(); if (t) startSession(t, START_MIN); });
+  $('#startBtn').addEventListener('click', () => { const t = selected(); if (t) startSession(t, focusMinutes()); });
   $('#smallerBtn').addEventListener('click', async () => { const t = selected(); if (!t) return; await makeSmaller(t, Math.min(curIndex(t), t.steps.length - 1)); renderPlan(true); });
   $('#anotherBtn').addEventListener('click', async () => {
     const t = selected(); if (!t) return;
@@ -505,6 +540,212 @@
     return true;
   }
 
+  const rescueAdvice = {
+    overwhelmed: 'Choose one task and set everything else aside for five minutes.',
+    tired: 'Gather what you need. Give yourself permission to stop after five minutes.',
+    distracted: 'Close one distracting tab or put your phone out of reach before starting.',
+    unclear: 'Open the instructions and turn the first requirement into a question to answer.',
+    alone: 'Invite a trusted buddy to focus alongside you, or start quietly on your own.',
+  };
+  function renderRescue() {
+    const reason = $('#rescueReason').value;
+    $('#rescueAdvice').textContent = rescueAdvice[reason];
+    $('#rescueBuddy').hidden = reason !== 'alone';
+  }
+  $('#rescueReason').addEventListener('change', renderRescue);
+  renderRescue();
+
+  $('#rescueStart').addEventListener('click', () => {
+    const task = selected() || openTasks().find(t => t.kind === 'task' && !isMissed(t));
+    if (task) { startSession(task, START_MIN); return; }
+    askInput.focus();
+    toast('Add one thing you want to start.');
+  });
+
+  let brainDraft = [];
+  async function draftBrain(useAI, attachment) {
+    const text = $('#brainText').value.trim();
+    const status = $('#brainStatus');
+    if (!attachment && text.length < 3) { status.textContent = 'Write a few words to start.'; $('#brainText').focus(); return; }
+    const minutes = Number($('#brainTime').value);
+    const energy = $('#brainEnergy').value;
+    const budget = availableToday(Date.now(), minutes);
+    if (budget < START_MIN) { status.textContent = 'There are fewer than five minutes left today.'; return; }
+    let draft;
+    if (useAI) {
+      if (!account.user) { status.textContent = 'Log in to use Claude, or draft a plan on this device.'; return; }
+      if (!state.aiConsent && !await askConsent()) return;
+      status.textContent = 'Drafting with Claude…';
+      const result = await post('/api/plan', { text: attachment ? '' : text, attachment, minutesAvailable: budget, energy, localTime: clock(Date.now()) });
+      if (!result.ok) { status.textContent = result.data.error || 'Could not draft with Claude. Try the quick draft.'; return; }
+      if (account.user && typeof result.data.aiLeft === 'number') { account.user.aiLeft = result.data.aiLeft; renderAccount(); }
+      let remainingMinutes = budget;
+      draft = result.data.blocks.slice(0, 7).flatMap(block => {
+        const minutes = Math.min(block.minutes, remainingMinutes);
+        if (minutes < 5) return [];
+        remainingMinutes -= minutes;
+        return [{ title: block.title, step: block.firstStep || quickFirst(block.title), minutes, source: 'ai', deadline: block.deadline }];
+      });
+    } else {
+      draft = localDraft(text, budget, energy)
+        .map(item => ({ ...item, step: quickFirst(item.title), source: 'quick' }));
+    }
+    brainDraft = draft;
+    status.textContent = draft.length ? (useAI ? 'Claude draft ready.' : 'Quick draft ready. No AI call was made.') : 'No tasks fit in the available time.';
+    $('#brainReview').hidden = !draft.length;
+    $('#brainDraft').replaceChildren(...draft.map(item => {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = true;
+      label.append(checkbox, ' ' + item.title + ' · ' + item.minutes + ' min');
+      const step = document.createElement('p');
+      step.textContent = item.step;
+      li.append(label, step);
+      if (item.deadline) {
+        const deadline = document.createElement('label');
+        deadline.textContent = 'Suggested deadline: ' + item.deadline + '. Confirm a date and time if needed. ';
+        const input = document.createElement('input');
+        input.type = 'datetime-local';
+        input.className = 'input';
+        deadline.append(input);
+        li.append(deadline);
+      }
+      return li;
+    }));
+  }
+
+  async function requestDraft(useAI, attachment) {
+    const buttons = [...$$('#brainForm button'), $('#extractAttachment')];
+    buttons.forEach(button => { button.disabled = true; });
+    try { await draftBrain(useAI, attachment); }
+    finally { buttons.forEach(button => { button.disabled = false; }); }
+  }
+  $('#brainForm').addEventListener('submit', event => { event.preventDefault(); requestDraft(false); });
+  $('#brainAi').addEventListener('click', () => requestDraft(true));
+  $('#brainApply').addEventListener('click', () => {
+    const tasks = $$('#brainDraft input[type=checkbox]').flatMap((input, i) => {
+      const entry = brainDraft[i];
+      const dueAt = new Date(input.closest('li').querySelector('[type=datetime-local]')?.value || '').getTime();
+      return input.checked ? [newTask(entry.title, [entry.step], entry.source, {
+        estMinutes: entry.minutes, dueAt: Number.isFinite(dueAt) ? dueAt : null,
+      })] : [];
+    });
+    if (!tasks.length) { $('#brainStatus').textContent = 'Select at least one task to add.'; return; }
+    change('Added ' + tasks.length + (tasks.length === 1 ? ' task.' : ' tasks.'), () => {
+      state.tasks.unshift(...tasks);
+      state.selectedId = tasks[0].id;
+    });
+    $('#brainReview').hidden = true;
+    $('#brainStatus').textContent = '';
+    $('#startBtn').focus();
+  });
+
+  let scheduleDraft = [];
+  $('#scheduleDraft').addEventListener('click', () => {
+    scheduleDraft = buildSchedule(openTasks(), Date.now(), Number($('#brainTime').value), $('#brainEnergy').value);
+    $('#scheduleStatus').textContent = scheduleDraft.length
+      ? 'Review the times before applying. Existing deadlines and events stay in place.'
+      : 'No unfinished tasks fit before your next event or the end of your available time.';
+    $('#scheduleReview').replaceChildren(...scheduleDraft.map(entry => {
+      const li = document.createElement('li');
+      li.textContent = `${clock(entry.at)} · ${entry.title} · ${entry.duration / MIN} min`;
+      return li;
+    }));
+    $('#scheduleApply').hidden = !scheduleDraft.length;
+  });
+  $('#scheduleApply').addEventListener('click', () => {
+    const entries = scheduleDraft.filter(entry => {
+      const task = byId(entry.id);
+      return task && isOpen(task);
+    });
+    if (entries.length !== scheduleDraft.length || (entries[0] && Date.now() - entries[0].at >= MIN)) {
+      $('#scheduleStatus').textContent = 'Your plan changed. Preview the schedule again.';
+      $('#scheduleApply').hidden = true;
+      return;
+    }
+    if (!entries.length) return;
+    change('Schedule updated.', () => {
+      entries.forEach(entry => {
+        const task = byId(entry.id);
+        task.scheduledAt = entry.at;
+        task.scheduledMinutes = entry.duration / MIN;
+      });
+    });
+    $('#scheduleApply').hidden = true;
+    $('#scheduleStatus').textContent = 'Schedule applied. Review times in your task list.';
+  });
+
+  $('#brainFile').addEventListener('change', async event => {
+    const input = event.currentTarget;
+    const file = input.files[0];
+    if (!file) return;
+    const status = $('#brainFileStatus');
+    if (!/\.txt$/i.test(file.name) || file.size > 16384) {
+      status.textContent = 'Choose a .txt file under 16 KB.';
+      input.value = '';
+      return;
+    }
+    try {
+      const content = await file.text();
+      if (input.files[0] !== file) return;
+      $('#brainText').value = content.slice(0, 2000);
+      $('#brainText').closest('details').open = true;
+      $('#brainText').focus();
+      status.textContent = content.length > 2000 ? 'Loaded the first 2,000 characters.' : 'Loaded into Brain Dump.';
+    } catch {
+      status.textContent = 'Could not read that document.';
+    }
+  });
+
+  $('#extractAttachment').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const file = $('#brainAttachment').files[0];
+    const status = $('#brainFileStatus');
+    if (!file || file.size > 650000 || !['image/png', 'image/jpeg', 'application/pdf'].includes(file.type)) {
+      status.textContent = 'Choose a PNG, JPEG, or PDF file under 650 KB.';
+      return;
+    }
+    if (!account.user) { status.textContent = 'Log in to extract tasks with Claude.'; return; }
+    button.disabled = true;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let binary = '';
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      const draft = requestDraft(true, { type: file.type, data: btoa(binary) });
+      $('#brainText').closest('details').open = true;
+      $('#brainStatus').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+      await draft;
+      if ($('#brainAttachment').files[0] === file) $('#brainAttachment').value = '';
+    } catch {
+      status.textContent = 'Could not read that file.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $('#exportSchedule').addEventListener('click', () => {
+    const today = dayKey(Date.now());
+    const planned = openTasks().filter(task => task.scheduledAt && dayKey(task.scheduledAt) === today);
+    if (!planned.length) { toast('Apply a schedule before exporting it.'); return; }
+    const stamp = time => new Date(time).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const text = value => value.replace(/\\/g, '\\\\').replace(/[\r\n]+/g, '\\n').replace(/[;,]/g, '\\$&');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lumio//Today//EN'];
+    for (const task of planned) {
+      lines.push('BEGIN:VEVENT', `UID:${task.id}@lumio`, `DTSTAMP:${stamp(Date.now())}`,
+        `DTSTART:${stamp(task.scheduledAt)}`, `DTEND:${stamp(task.scheduledAt + (task.scheduledMinutes || START_MIN) * MIN)}`,
+        `SUMMARY:${text(task.title)}`, 'END:VEVENT');
+    }
+    lines.push('END:VCALENDAR', '');
+    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'lumio-today.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
   /* ---------- FOCUS: the five-minute start ---------- */
   const F = { el: $('#focus'), main: $('#fMain'), recover: $('#fRecover'), done: $('#fDoneP') };
   let tick = null, hiddenAt = null, lastFocusEl = null;
@@ -534,6 +775,7 @@
     if (!t) { state.session = null; save(); return; }
     lastFocusEl = document.activeElement;
     F.el.hidden = false; document.body.classList.add('focusing');
+    for (const region of $$('body > .skip, body > .site-header, body > main, body > .bottom-tabs')) region.inert = true;
     $('#reflectForm').hidden = true;
     paintWitness(); paintFocus(); showPanel('main');
     clearInterval(tick); tick = setInterval(onTick, 250); onTick();
@@ -593,12 +835,15 @@
     const t = byId(s.taskId);
     const ms = activeMs();
     if (t) { t.focusMs = (t.focusMs || 0) + ms; t.lastActiveAt = Date.now(); }
+    state.worldDays = [...new Set([...(state.worldDays || []), ...startsList().map(dayKey), dayKey(s.startedAt)])];
     state.sessions.push({ start: s.startedAt, end: Date.now(), ms, taskId: s.taskId });
+    if (current === 'world') renderWorld();
     if (state.sessions.length > 500) state.sessions = state.sessions.slice(-500);
     state.session = null; save();
     shareFocus('end');
     clearInterval(tick); tick = null;
     F.el.hidden = true; document.body.classList.remove('focusing');
+    for (const region of $$('body > .skip, body > .site-header, body > main, body > .bottom-tabs')) region.inert = false;
     if (reason === 'break') toast('Take your time. Your step will be waiting.');
     if (location.hash !== '#/now') location.hash = '#/now'; else renderNow();
     lastFocusEl?.focus?.({ preventScroll: true });
@@ -630,9 +875,16 @@
   $('#fDistracted').addEventListener('click', () => distracted(false));
   const stuck = async () => {
     const s = sess(); const t = s && byId(s.taskId); if (!t) return;
-    pause(); $('#fStuck').disabled = true;
+    const button = $('#fStuck');
+    if (button.disabled) return;
+    const wasPaused = s.paused;
+    pause(); button.disabled = true;
     await makeSmaller(t, Math.min(curIndex(t), t.steps.length - 1));
-    $('#fStuck').disabled = false; paintFocus(); resume(); showPanel('main');
+    button.disabled = false;
+    if (sess() !== s || activePanel() !== 'main') return;
+    paintFocus();
+    if (!wasPaused) resume();
+    showPanel('main');
   };
   $('#fStuck').addEventListener('click', stuck);
   $('#fEnd').addEventListener('click', () => { if (activePanel() === 'done') endSession('finish'); else showComplete('early'); });
@@ -662,7 +914,7 @@
       if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
       if (activePanel() === 'main') {
         if (e.key === 'Enter' && !e.target.closest('button')) { e.preventDefault(); completeStep(); }
-        else if (e.key === ' ') { e.preventDefault(); togglePause(); }
+        else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); togglePause(); }
         else if (e.key.toLowerCase() === 's') { e.preventDefault(); stuck(); }
         else if (e.key.toLowerCase() === 'd') { e.preventDefault(); distracted(false); }
       }
@@ -727,7 +979,7 @@
     $('#tabDot').hidden = !live; $('#tabDot2').hidden = !live;
     for (const item of r.data.inbox || []) if (!together.queue.some(q => q.id === item.id)) together.queue.push(item);
     showNextSignal();
-    if (current === 'together') renderTogether();
+    if (current === 'together') { renderTogether(); refreshCircles(); }
     if (current === 'now') renderBuddyStrip();
     if (!F.el.hidden) paintWitness();
   }
@@ -779,7 +1031,9 @@
     const { me, buddy, invite } = together.data;
     $('#nameCard').hidden = !!me.name;
     $('#buddyCard').hidden = !buddy;
-    $('#inviteCard').hidden = !!buddy;
+    $('#inviteCard').hidden = !!buddy || !!together.data.demo;
+    $('#togDemo').hidden = !together.data.demo;
+    $('#circleTools').hidden = !!together.data.demo;
     $('#prefsCard').hidden = !buddy;
     $$('.bn').forEach(x => { x.textContent = buddy ? buddy.name : 'my buddy'; });
     if (buddy) {
@@ -794,6 +1048,7 @@
       $('#nudgeNote').textContent = !buddy.acceptsNudges ? `${buddy.name} has encouragement turned off right now.` : wait > Date.now() ? `You can send another encouragement at ${clock(wait)}.` : `Sends "Still there? You've got this." Max once every 30 minutes.`;
       $('#shareToggle').checked = me.shareStatus; $('#nudgeToggle').checked = me.allowNudges;
       $('#disconnectBtn').hidden = false;
+      $('#joinLiveFocus').hidden = !buddy.focusing || !(new Date(buddy.endsAt).getTime() > Date.now());
       $('#soloBtn').hidden = !me.shareStatus && !me.allowNudges;
     } else {
       $('#inviteIdle').hidden = !!together.inviteUrl || !!invite;
@@ -802,6 +1057,98 @@
       if (together.inviteUrl) $('#inviteUrl').value = together.inviteUrl;
     }
   }
+  let circles = [];
+  let circleAccount;
+  let circleSnapshot;
+  let circlesLoading = false;
+  async function refreshCircles() {
+    const email = account.user?.email;
+    if (circleAccount !== email) {
+      circleAccount = email;
+      circles = [];
+      circleSnapshot = null;
+      $('#circleList').replaceChildren();
+      $('#circleInvite').value = '';
+      $('#circleShare').hidden = true;
+      $('#circleStatus').textContent = '';
+    }
+    if (!email || together.data?.demo || circlesLoading) return;
+    circlesLoading = true;
+    const response = await api('/api/circles');
+    circlesLoading = false;
+    if (!response.ok || account.user?.email !== email) return;
+    const snapshot = JSON.stringify(response.data.circles.map(circle => ({
+      ...circle, focusActive: new Date(circle.focus_end).getTime() > Date.now(),
+    })));
+    if (snapshot === circleSnapshot) return;
+    circleSnapshot = snapshot;
+    circles = response.data.circles;
+    $('#circleList').replaceChildren(...circles.map(circle => {
+      const item = document.createElement('li');
+      const title = document.createElement('strong');
+      title.textContent = circle.name;
+      const meta = document.createElement('p');
+      meta.textContent = circle.members + (circle.members === 1 ? ' member' : ' members');
+      const actions = document.createElement('div');
+      actions.className = 'choices';
+      const button = (action, label) => {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'btn btn-ghost';
+        control.dataset.circleAction = action;
+        control.dataset.circleId = circle.id;
+        control.textContent = label;
+        return control;
+      };
+      if (circle.owner) {
+        actions.append(button('start', 'Open five-minute timer'), button('invite', 'New invite code'), button('delete', 'Delete circle'));
+      } else actions.append(button('leave', 'Leave circle'));
+      if (new Date(circle.focus_end).getTime() > Date.now()) actions.prepend(button('focus', 'Join current timer'));
+      item.append(title, meta, actions);
+      return item;
+    }));
+  }
+
+  async function circleAction(body, submitter) {
+    submitter.disabled = true;
+    const email = account.user?.email;
+    const response = await post('/api/circles', body);
+    submitter.disabled = false;
+    if (email !== account.user?.email) return;
+    if (!response.ok) { $('#circleStatus').textContent = response.data.error; return; }
+    if (response.data.invite) {
+      $('#circleInvite').value = response.data.invite;
+      $('#circleShare').hidden = false;
+      $('#circleInvite').focus();
+    }
+    $('#circleStatus').textContent = body.action === 'start' ? 'Timer open. Circle members can join when ready.' : 'Circle updated.';
+    circleSnapshot = null;
+    await refreshCircles();
+  }
+  $('#circleCreate').addEventListener('submit', event => {
+    event.preventDefault();
+    circleAction({ action: 'create', name: $('#circleName').value }, event.submitter);
+  });
+  $('#circleJoin').addEventListener('submit', event => {
+    event.preventDefault();
+    circleAction({ action: 'join', invite: $('#circleCode').value }, event.submitter);
+  });
+  $('#circleList').addEventListener('click', event => {
+    const button = event.target.closest('[data-circle-action]');
+    if (!button) return;
+    const { circleAction: action, circleId: id } = button.dataset;
+    if (action === 'focus') {
+      const circle = circles.find(item => item.id === id);
+      const left = new Date(circle?.focus_end).getTime() - Date.now();
+      const task = selected() || openTasks().find(item => item.kind === 'task' && !isMissed(item));
+      if (!(left > 0)) { $('#circleStatus').textContent = 'This timer has ended.'; return; }
+      if (!task) { $('#circleStatus').textContent = 'Add a task in Today, then return to join.'; return; }
+      startSession(task, left / MIN);
+      return;
+    }
+    if (action === 'delete' && !confirm('Delete this circle for all members?')) return;
+    circleAction({ action, id }, button);
+  });
   $('#nameForm').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('#nameInput').value.trim();
@@ -838,6 +1185,41 @@
   $('#shareToggle').addEventListener('change', e => setPref({ shareStatus: e.target.checked }, e.target.checked ? `${together.data.buddy.name} can now see when you start. Never what.` : 'Sharing paused. They see nothing until you turn it back on.'));
   $('#nudgeToggle').addEventListener('change', e => setPref({ allowNudges: e.target.checked }, e.target.checked ? 'Encouragement on.' : 'Encouragement off. No messages will come through.'));
   $('#soloBtn').addEventListener('click', () => setPref({ shareStatus: false, allowNudges: false }, 'Solo mode. Nothing is shared and no messages come through until you change it.'));
+  $('#joinLiveFocus').addEventListener('click', () => {
+    const end = new Date(together.data?.buddy?.endsAt).getTime();
+    const left = end - Date.now();
+    if (!(left > 0)) { toast('That focus session has ended.'); return; }
+    const task = selected() || openTasks().find(t => t.kind === 'task' && !isMissed(t));
+    if (!task) {
+      location.hash = '#/now';
+      toast('Add a task first, then return here to join.');
+      return;
+    }
+    startSession(task, left / MIN);
+  });
+  let blockTimer;
+  $('#blockBuddy').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    if (button.dataset.confirm !== 'yes') {
+      button.dataset.confirm = 'yes';
+      button.textContent = 'Confirm block';
+      blockTimer = setTimeout(() => {
+        delete button.dataset.confirm;
+        button.textContent = 'Block buddy';
+      }, 5000);
+      return;
+    }
+    clearTimeout(blockTimer);
+    delete button.dataset.confirm;
+    button.textContent = 'Block buddy';
+    button.disabled = true;
+    const result = await post('/api/together?action=block');
+    button.disabled = false;
+    if (!result.ok) { toast(result.data.error || 'Could not block buddy.'); return; }
+    together.queue.length = 0;
+    await pollTogether();
+    toast('Buddy blocked and disconnected.');
+  });
   $('#disconnectBtn').addEventListener('click', async () => {
     const name = together.data?.buddy?.name || 'your buddy';
     if (!confirm(`Disconnect from ${name}? You can always invite someone again.`)) return;
@@ -909,6 +1291,30 @@
   });
 
   /* ---------- PROGRESS: evidence of effort ---------- */
+  function renderWorld() {
+    const days = new Set([...(state.worldDays || []), ...startsList().map(dayKey)]).size;
+    const sky = $('#worldSky');
+    const color = ['violet', 'blue', 'gold'].includes(state.worldColor) ? state.worldColor : 'violet';
+    sky.dataset.planet = color;
+    $('#worldColor').value = color;
+    sky.querySelectorAll('.world-star').forEach(star => star.remove());
+    for (let i = 0; i < Math.min(days, 60); i++) {
+      const star = document.createElement('i');
+      star.className = 'world-star';
+      star.style.left = (4 + (i * 37 + 15) % 92) + '%';
+      star.style.top = (5 + (i * 53 + 8) % 88) + '%';
+      sky.append(star);
+    }
+    $('#worldCount').textContent = days === 1 ? '1 star earned' : days + ' stars earned';
+    $('#worldNote').textContent = days
+      ? 'Your stars stay here when you take a break.'
+      : 'Start a focus session whenever you’re ready to earn your first star.';
+  }
+  $('#worldColor').addEventListener('change', event => {
+    state.worldColor = event.target.value;
+    save();
+    renderWorld();
+  });
   function startsList() {
     const starts = state.sessions.map(s => s.start);
     state.tasks.forEach(t => { if (t.firstStartAt && !state.sessions.some(s => s.taskId === t.id)) starts.push(t.firstStartAt); });
@@ -916,6 +1322,21 @@
   }
   function renderProgress() {
     const now = Date.now(); const starts = startsList();
+    const recent = state.preferences?.enabled
+      ? state.sessions.filter(session => session.start >= now - 30 * DAY && session.ms >= MIN)
+      : [];
+    $('#personalInsight').hidden = !state.preferences?.enabled;
+    if (recent.length < 3) {
+      $('#personalInsightText').textContent = 'Complete three sessions of at least a minute to see a pattern here.';
+    } else {
+      const duration = recent.map(session => session.ms).sort((a, b) => a - b);
+      const mid = Math.floor(duration.length / 2);
+      const median = duration.length % 2 ? duration[mid] : (duration[mid - 1] + duration[mid]) / 2;
+      const suggested = [5, 10, 25].reduce((best, candidate) =>
+        Math.abs(candidate * MIN - median) < Math.abs(best * MIN - median) ? candidate : best, 5);
+      $('#personalInsightText').textContent =
+        `Over the last 30 days, your typical session lasted about ${mins(median)} minutes. Try ${suggested} minutes as your default if that feels right.`;
+    }
     const week = starts.filter(x => x > now - 7 * DAY).length;
     const month = starts.filter(x => x > now - 30 * DAY).length;
     const focusMin = mins(state.sessions.filter(s => s.start > now - 30 * DAY).reduce((n, s) => n + (s.ms || 0), 0));
@@ -1066,13 +1487,23 @@
     if (result === 'cancel') { toast('Checkout canceled. You weren\'t charged.'); return; }
     if (result === 'success' && sessionId) {
       const r = await post('/api/checkout?action=verify', { sessionId });
-      if (r.ok && r.data.user) { account.user = r.data.user; renderAccount(); track('paid'); toast('You\'re on Lumio Plus. Welcome!'); }
+      if (r.ok && r.data.user) {
+        account.user = r.data.user;
+        renderAccount();
+        if (r.data.pending) toast('Payment received. Refresh shortly to see your Plus access.');
+        else { track('paid'); toast("You're on Lumio Plus. Welcome!"); }
+      }
       else toast(r.data.error || 'We couldn\'t confirm the payment yet. Refresh in a moment.');
     }
   }
 
   /* ---------- your data ---------- */
   function renderLedger() {
+    if (checkedBackup && checkedBackup.email !== account.user?.email) {
+      checkedBackup = null;
+      ['backupSave', 'backupRestore', 'backupDelete'].forEach(id => { $('#' + id).disabled = true; });
+      $('#backupStatus').textContent = '';
+    }
     const bytes = new Blob([localStorage.getItem(KEY) || '']).size;
     const u = account.user;
     $('#ledger').innerHTML = [
@@ -1082,6 +1513,84 @@
       ['Sent to Anthropic (Claude)', 'Only the task or step text you send when you ask for AI help. We don\'t store it.'],
     ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   }
+  function paintPreferences() {
+    const settings = state.preferences;
+    $('#preferencesEnabled').checked = settings?.enabled === true;
+    $('#focusPreference').value = settings?.focus || START_MIN;
+    $('#energyPreference').value = settings?.energy || 'normal';
+    $('#brainEnergy').value = settings?.enabled ? settings.energy : 'normal';
+  }
+  $('#preferenceForm').addEventListener('submit', event => {
+    event.preventDefault();
+    state.preferences = {
+      enabled: $('#preferencesEnabled').checked,
+      focus: Number($('#focusPreference').value),
+      energy: $('#energyPreference').value,
+    };
+    save();
+    paintPreferences();
+    $('#preferenceStatus').textContent = state.preferences.enabled
+      ? 'Saved on this device. These preferences will guide Today.'
+      : 'Personalization is off. You can re-enable or delete your saved preferences.';
+  });
+  $('#clearPreferences').addEventListener('click', () => {
+    delete state.preferences;
+    save();
+    paintPreferences();
+    $('#preferenceStatus').textContent = 'Saved preferences deleted.';
+  });
+  paintPreferences();
+
+  let checkedBackup = null;
+  function showBackup(backup, email, message) {
+    checkedBackup = { backup, email };
+    $('#backupSave').disabled = false;
+    $('#backupRestore').disabled = !Array.isArray(backup?.tasks);
+    $('#backupDelete').disabled = !Array.isArray(backup?.tasks);
+    $('#backupStatus').textContent = message;
+  }
+  async function checkBackup() {
+    const email = account.user?.email;
+    checkedBackup = null;
+    ['backupSave', 'backupRestore', 'backupDelete'].forEach(id => { $('#' + id).disabled = true; });
+    $('#backupStatus').textContent = 'Checking…';
+    const result = await api('/api/tasks');
+    if (email !== account.user?.email) return;
+    if (!result.ok) { $('#backupStatus').textContent = result.data.error; return; }
+    const backup = result.data.backup;
+    showBackup(backup, email, Array.isArray(backup?.tasks)
+      ? `Saved ${backup.tasks.length} tasks on ${new Date(backup.updated_at).toLocaleString()}.`
+      : 'No tasks have been saved to your account.');
+  }
+  $('#backupCheck').addEventListener('click', checkBackup);
+  async function updateBackup(method) {
+    if (!checkedBackup || checkedBackup.email !== account.user?.email) { await checkBackup(); return; }
+    const { backup, email } = checkedBackup;
+    const saveTasks = method === 'POST';
+    ['backupSave', 'backupRestore', 'backupDelete', 'backupCheck'].forEach(id => { $('#' + id).disabled = true; });
+    const result = await api('/api/tasks', {
+      method,
+      body: JSON.stringify({ revision: backup?.revision || 0, tasks: saveTasks ? state.tasks : undefined }),
+    });
+    $('#backupCheck').disabled = false;
+    if (email !== account.user?.email) return;
+    if (result.ok) await checkBackup();
+    else $('#backupStatus').textContent = result.data.error;
+  }
+  $('#backupSave').addEventListener('click', () => updateBackup('POST'));
+  $('#backupDelete').addEventListener('click', () => updateBackup('DELETE'));
+  $('#backupRestore').addEventListener('click', () => {
+    if (!checkedBackup || checkedBackup.email !== account.user?.email) return;
+    if (state.session) { $('#backupStatus').textContent = 'End your focus session before restoring tasks.'; return; }
+    const tasks = checkedBackup.backup?.tasks;
+    if (!Array.isArray(tasks)) return;
+    change('Restored account tasks.', () => {
+      state.tasks = structuredClone(tasks);
+      state.selectedId = null;
+    });
+    $('#backupStatus').textContent = 'Restored. You can undo this change.';
+  });
+
   $('#exportBtn').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify({ app: 'Lumio', exported: new Date().toISOString(), tasks: state.tasks, sessions: state.sessions, reflections: state.reflections, recoveries: state.recoveries }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `lumio-${new Date().toISOString().slice(0, 10)}.json`; a.click();
@@ -1091,7 +1600,7 @@
   $('#wipeBtn').addEventListener('click', () => {
     if (!wipeArmed) { wipeArmed = true; $('#wipeBtn').textContent = 'Tap again to erase everything'; setTimeout(() => { wipeArmed = false; $('#wipeBtn').textContent = 'Erase data on this device'; }, 4000); return; }
     const anonId = state.anonId; state = fresh(); state.anonId = anonId; state.migrated = true; state.onboarded = true; save();
-    wipeArmed = false; $('#wipeBtn').textContent = 'Erase data on this device'; renderLedger(); toast('Erased from this device.');
+    wipeArmed = false; $('#wipeBtn').textContent = 'Erase data on this device'; paintPreferences(); renderLedger(); toast('Erased from this device.');
   });
   $('#deleteForm').addEventListener('submit', async e => {
     e.preventDefault();
