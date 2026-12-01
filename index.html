@@ -61,6 +61,10 @@
             <input class="input" id="heroTask" maxlength="300" placeholder="What's one thing you want to start?" />
             <button class="btn btn-primary" type="submit">Help me begin</button>
           </form>
+          <div class="hero-explore">
+            <a href="#/now">Open Brain Dump</a>
+            <a href="#/world">Explore the Night Atlas</a>
+          </div>
           <p class="trust"><span>Free</span><span>No sign-up to try</span><span>Your buddy never sees your tasks</span></p>
           <div class="hero-demo-cta">
             <button type="button" class="btn btn-ghost btn-sm" data-demo>Try the full demo</button>
@@ -235,6 +239,42 @@
         </details>
       </div>
 
+      <section class="brain-studio" id="brainStudio" aria-labelledby="brainTitle">
+        <header class="studio-header">
+          <span>Lumio AI / Brain Dump</span>
+          <h2 id="brainTitle">Get it out of<br>your head.</h2>
+          <p>Drop everything on your mind here. Lumio will pull out tasks, estimate the time, and suggest where to start.</p>
+        </header>
+        <form id="brainForm">
+          <label for="brainText">What do you need to get done?</label>
+          <textarea class="input" id="brainText" maxlength="2000" rows="4" placeholder="I have an essay due Friday, need to email my advisor, and I haven’t started studying…"></textarea>
+          <div class="brain-input-tools">
+            <button type="button" id="brainSample">Try an example</button>
+            <button type="button" id="brainVoice" aria-pressed="false" hidden title="Uses your browser’s speech service">Dictate</button>
+            <output id="brainCount" for="brainText">0 / 2,000</output>
+          </div>
+          <div class="brain-controls"><div><label for="brainTime">Time available</label>
+          <select class="input" id="brainTime">
+            <option value="30">30 minutes</option><option value="60">1 hour</option>
+            <option value="120">2 hours</option><option value="240">4 hours</option>
+          </select>
+          </div><div><label for="brainEnergy">Energy</label>
+          <select class="input" id="brainEnergy">
+            <option value="low">Low</option><option value="normal" selected>Typical</option><option value="high">High</option>
+          </select>
+          </div></div>
+          <div class="choices"><button class="btn btn-primary" type="submit" id="brainAi">Organize with Lumio AI</button>
+          <button class="btn btn-ghost" type="button" id="brainQuick">Draft on this device</button></div>
+        </form>
+        <p id="brainStatus" role="status"></p>
+        <div id="brainReview" hidden>
+          <h3>Your draft</h3><p id="brainContext"></p><p>Pick what belongs on Today. You can edit the task and its first step.</p>
+          <ol id="brainDraft"></ol>
+          <button class="btn btn-primary" id="brainApply" type="button">Add selected tasks</button>
+          <button class="btn btn-ghost" id="brainStart" type="button">Add and start focus</button>
+        </div>
+      </section>
+
       <form id="askForm" class="composer glass rise d1" autocomplete="off">
         <label for="askInput" class="sr-only">What's on your mind?</label>
         <textarea class="input" id="askInput" rows="1" maxlength="300" placeholder="What's on your mind?" enterkeyhint="go"></textarea>
@@ -275,30 +315,7 @@
         <a class="btn btn-ghost" href="#/together" id="rescueBuddy" hidden>Open Together</a>
       </details>
 
-      <details class="card today-tool">
-        <summary>Brain dump and plan</summary>
-        <form id="brainForm">
-          <label for="brainText">What do you need to get done?</label>
-          <textarea class="input" id="brainText" maxlength="2000" rows="4" placeholder="Enter one thought per line for a quick draft."></textarea>
-          <label for="brainTime">Time available</label>
-          <select class="input" id="brainTime">
-            <option value="30">30 minutes</option><option value="60">1 hour</option>
-            <option value="120">2 hours</option><option value="240">4 hours</option>
-          </select>
-          <label for="brainEnergy">Energy</label>
-          <select class="input" id="brainEnergy">
-            <option value="low">Low</option><option value="normal" selected>Typical</option><option value="high">High</option>
-          </select>
-          <div class="choices"><button class="btn btn-primary" type="submit">Draft a plan</button>
-          <button class="btn btn-ghost" type="button" id="brainAi">Draft with Claude</button></div>
-        </form>
-        <p id="brainStatus" role="status"></p>
-        <div id="brainReview" hidden>
-          <p>Review each suggestion before adding it to Today.</p>
-          <ol id="brainDraft"></ol>
-          <button class="btn btn-primary" id="brainApply" type="button">Add selected tasks</button>
-        </div>
-      </details>
+
 
       <details class="card today-tool">
         <summary>Adjust my remaining day</summary>
@@ -460,20 +477,29 @@
   </section>
 
   <section class="view app" data-view="world" hidden aria-labelledby="worldTitle">
-    <div class="container app-wrap">
-      <div class="now-head">
-        <h1 id="worldTitle">Your world</h1>
-        <p class="sub">A star for each day you begin a focus session.</p>
-      </div>
-      <div class="world-sky" id="worldSky" aria-hidden="true"><div class="world-planet"></div></div>
-      <div class="card world-summary">
-        <h2 id="worldCount"></h2>
-        <p id="worldNote"></p>
-        <label for="worldColor">Planet color</label>
-        <select class="input" id="worldColor">
-          <option value="violet">Lavender</option><option value="blue">Sky blue</option><option value="gold">Warm gold</option>
-        </select>
-        <div class="row"><a href="#/now" class="btn btn-primary">Go to Today</a><a href="#/progress" class="btn btn-ghost">View progress</a></div>
+    <div class="container world-wrap">
+      <header class="world-heading">
+        <div><span class="kicker">Lumio World</span><h1 id="worldTitle">The Night Atlas</h1></div>
+        <p>A star for each day you begin. Select one to revisit that day.</p>
+      </header>
+      <div class="world-layout">
+        <div class="world-sky" id="worldSky" aria-label="Interactive star map">
+          <div class="world-grid" aria-hidden="true"></div>
+          <div class="world-orbit" aria-hidden="true"></div>
+          <div class="world-planet" aria-hidden="true"></div>
+          <div id="worldStars"></div>
+          <div class="world-map-label"><strong id="worldPlanetName">Lavender</strong><span id="worldCount"></span></div>
+        </div>
+        <aside class="world-console" aria-label="Atlas controls">
+          <div class="world-entry"><span class="kicker">Observation log</span><h2 id="worldEntryTitle">Your sky is waiting</h2><p id="worldNote" role="status"></p></div>
+          <div class="world-paging"><button type="button" id="worldPrev" aria-label="Earlier stars">‹</button><span id="worldPage"></span><button type="button" id="worldNext" aria-label="Later stars">›</button></div>
+          <div class="world-palette" role="group" aria-label="Planet color">
+            <button type="button" data-planet="violet" aria-pressed="true"><i></i>Lavender</button>
+            <button type="button" data-planet="blue" aria-pressed="false"><i></i>Sky blue</button>
+            <button type="button" data-planet="gold" aria-pressed="false"><i></i>Warm gold</button>
+          </div>
+          <a href="#/now" class="btn btn-primary">Start a focus session</a>
+        </aside>
       </div>
     </div>
   </section>

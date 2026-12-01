@@ -1,6 +1,6 @@
 // Lumio offline support: network first (always fresh when online), cached copy when offline.
 // API calls are never cached.
-const CACHE = 'lumio-v4';
+const CACHE = 'lumio-v5';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'when.js', 'planning.js', 'privacy.html', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {

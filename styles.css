@@ -628,15 +628,91 @@ body.focusing{overflow:hidden}
 .today-tool ol{padding-left:1.5rem}
 .today-tool li p{margin:0 0 8px;color:var(--muted)}
 
-.world-sky{position:relative;isolation:isolate;min-height:clamp(245px,49vw,380px);overflow:hidden;border-radius:var(--r);background:radial-gradient(ellipse at 50% 140%,#554193,#211937 52%,#100e21);border:1px solid #514777}
-.world-planet{position:absolute;left:50%;top:50%;translate:-50% -50%;width:clamp(84px,23vw,165px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 28% 24%,#f4e2ff,#9775e5 48%,#382561 81%);box-shadow:0 0 48px #9672e979}
-.world-star{position:absolute;z-index:-1;width:5px;height:5px;border-radius:50%;background:#ffe29a;box-shadow:0 0 12px #ffe29a}
-.world-summary{margin-top:16px}
 .focus{overflow:auto}
-.world-summary select{display:block;max-width:16rem;margin:6px 0 14px}
-.world-sky[data-planet=blue] .world-planet{background:radial-gradient(circle at 28% 24%,#deefff,#6cabee 48%,#1d416b 81%);box-shadow:0 0 48px #71aff080}
-.world-sky[data-planet=gold] .world-planet{background:radial-gradient(circle at 28% 24%,#fff1c4,#e5a853 48%,#69421f 81%);box-shadow:0 0 48px #e5a85380}
 #circleTools .btn{margin-block:6px}
 .circle-list{list-style:none;padding:0}
 .circle-list li{border-top:1px solid var(--line);padding:12px 0}
 .circle-list li p{margin:4px 0}
+
+/* Brain Dump */
+[data-view="now"] .app-wrap{max-width:1040px}
+.brain-studio{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px 26px;padding:clamp(18px,4vw,38px);border-radius:30px;background:#1b1730;color:#fcf8ff;margin-bottom:24px;border:1px solid #4d3d6b;box-shadow:var(--shadow-lg)}
+.studio-header{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(19px,4vw,42px);border-radius:22px;color:#231739;background:radial-gradient(ellipse at 100% 0%,#f6bbd1,transparent 61%),linear-gradient(145deg,#f4e7ff,#cbb8ff 65%,#b7c6ff)}
+.studio-header span,.world-heading .kicker,.world-entry .kicker{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.studio-header h2{font:500 clamp(2.65rem,5vw,4.8rem)/.97 Fraunces,Georgia,serif;letter-spacing:-.055em;margin:20px 0}
+.studio-header p{max-width:30ch;margin:0;font-size:1rem;line-height:1.55}
+.brain-studio form{min-width:0}
+.brain-studio label{display:block;color:#e8dffa;font-weight:700;margin:4px 0 6px}
+.brain-studio .input{background:#29223f;color:#fdf8ff;border-color:#695a83}
+.brain-studio .input::placeholder{color:#c0b3d7}
+#brainText{display:block;min-height:132px;resize:vertical}
+.brain-input-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:3px 0 10px}
+.brain-input-tools button{min-height:44px;padding:0 3px;background:none;border:0;color:#e7c9ff;font:inherit;text-decoration:underline;cursor:pointer}
+.brain-input-tools output{margin-left:auto;color:#d8cbe9;font-size:.85rem}
+.brain-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.brain-controls .input{width:100%}
+.brain-studio .choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.brain-studio .btn-primary,.world-console .btn-primary{background:#e2ff9b;color:#252d17}
+.brain-studio .btn-ghost{background:transparent;color:#f8eeff;border-color:#817096}
+#brainStatus,#brainReview{grid-column:1/-1;min-width:0}
+#brainStatus{margin:0;color:#f0dcff}
+#brainStatus:empty{display:none}
+#brainStatus a{color:inherit}
+#brainReview{border-top:1px solid #675780;padding-top:18px}
+#brainReview h3{font-size:1.45rem}
+#brainDraft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:16px 0}
+#brainDraft li{padding:14px;border:1px solid #6a5888;border-radius:16px;background:#29223f;min-width:0}
+#brainDraft .draft-choice{display:flex;align-items:center;gap:8px;color:#e2ff9b}
+#brainDraft .input{padding:9px 10px;margin-top:4px}
+#brainDraft input[type=checkbox]{width:19px;height:19px;accent-color:#e2ff9b}
+
+/* The Night Atlas */
+[data-view=world]{background:#100e1e;color:#f8efff;min-height:calc(100svh - 72px);padding:clamp(24px,6vw,75px) 0 82px}
+.world-wrap{max-width:1200px}
+.world-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:25px}
+.world-heading .kicker,.world-entry .kicker{color:#dcc0ff}
+.world-heading h1{font:500 clamp(3.35rem,8vw,7rem)/.94 Fraunces,Georgia,serif;margin:8px 0 0;letter-spacing:-.055em}
+.world-heading p{margin:0;max-width:25ch;color:#ddd0ef}
+.world-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,290px);gap:18px}
+.world-sky{position:relative;isolation:isolate;overflow:hidden;border:1px solid;--planet:#c899f0;--stripe:#8e69cb;--shade:#674c9c;min-height:clamp(320px,47vw,545px);border-radius:22px;background:radial-gradient(ellipse at 42% 90%,#342a61,transparent 65%),#19152d;border-color:#584a76}
+.world-sky[data-planet=blue]{--planet:#9edaff;--stripe:#6899e4;--shade:#4862a4}
+.world-sky[data-planet=gold]{--planet:#ffd38d;--stripe:#d68b68;--shade:#975e80}
+.world-grid,.world-orbit,.world-planet,#worldStars{position:absolute;pointer-events:none}
+.world-grid{inset:0;opacity:.55;background-image:radial-gradient(circle,#e8d7ff 1px,transparent 1.5px),linear-gradient(#a395cb20 1px,transparent 1px),linear-gradient(90deg,#a395cb20 1px,transparent 1px);background-size:37px 31px,53px 53px,53px 53px}
+.world-orbit{left:15%;right:15%;top:23%;bottom:25%;border:1px solid #b59ada77;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 0 17px #aa8adc1e,0 0 0 38px #aa8adc20}
+.world-sky .world-planet{aspect-ratio:1;border-radius:50%;translate:-50% -50%;left:50%;top:49%;width:clamp(94px,24vw,230px);background:repeating-linear-gradient(-24deg,var(--planet) 0 13%,var(--stripe) 13% 23%,var(--planet) 23% 31%,var(--shade) 31% 38%);box-shadow:0 0 0 9px #b79ae02e,0 0 45px #b49af44a}
+#worldStars{inset:0;z-index:1}
+.world-star{z-index:auto;pointer-events:auto;display:grid;place-items:center;translate:-50% -50%;width:44px;height:44px;border:0;background:transparent;box-shadow:none;cursor:pointer}
+.world-star::before{content:'✦';color:#ffe2a7;font-size:23px;line-height:1;text-shadow:0 0 12px #ffc378;transition:scale .2s}
+.world-star:hover::before,.world-star[aria-pressed=true]::before{scale:1.45;color:white}
+.world-map-label{position:absolute;left:16px;bottom:14px;display:grid;gap:3px;color:#f7eaff;background:#1b162e;border:1px solid #574777;border-radius:12px;padding:9px 13px;pointer-events:none}
+.world-map-label span{color:#ded0ed;font-size:.85rem}
+.world-console{display:flex;flex-direction:column;gap:18px;padding:18px;border-radius:22px;background:#221a36;border:1px solid #584a76}
+.world-entry h2{margin:7px 0;font-size:1.32rem}
+.world-entry p{color:#e2d6f3;margin:0}
+.world-paging{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#dfd2f1}
+.world-paging button,.world-palette button{color:inherit;background:#302644;border:1px solid #776590;border-radius:10px;min-height:44px;padding:5px 11px;font:inherit;cursor:pointer}
+.world-paging button{min-width:44px;font-size:1.35rem}
+.world-paging button:disabled{opacity:.52;cursor:default}
+.world-palette{display:flex;flex-wrap:wrap;gap:6px}
+.world-palette button{display:flex;align-items:center;gap:7px;font-size:.88rem}
+.world-palette button[aria-pressed=true]{border-color:#e4d6ff;background:#503d6c}
+.world-palette i{width:11px;height:11px;border-radius:50%;background:#c899f0}
+.world-palette [data-planet=blue] i{background:#9edaff}
+.world-palette [data-planet=gold] i{background:#ffd38d}
+.world-console .btn{margin-top:auto;text-align:center;white-space:normal}
+@media(max-width:740px){
+  .brain-studio,.world-layout{grid-template-columns:1fr}
+  .world-heading{display:grid;gap:10px;align-items:start}
+  .world-heading p{max-width:36ch}
+}
+@media(max-width:470px){
+  #brainDraft{grid-template-columns:1fr}
+  .studio-header h2{margin:12px 0;font-size:2.8rem}
+  .brain-studio .choices .btn{width:100%;white-space:normal}
+}
+.hero-explore{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:14px}
+.hero-explore a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink-2);font-weight:800;text-underline-offset:4px}
+
+#brainContext:empty{display:none}
+.draft-why{margin:8px 0 0;color:#ded0ec;font-size:.9rem}

@@ -572,25 +572,28 @@
     const budget = availableToday(Date.now(), minutes);
     if (budget < START_MIN) { status.textContent = 'There are fewer than five minutes left today.'; return; }
     let draft;
+    let planContext = '';
     if (useAI) {
-      if (!account.user) { status.textContent = 'Log in to use Claude, or draft a plan on this device.'; return; }
+      if (!account.user) { status.replaceChildren('To use Lumio AI, ', Object.assign(document.createElement('a'), { href: '#/account', textContent: 'log in' }), ' or draft on this device.'); return; }
       if (!state.aiConsent && !await askConsent()) return;
       status.textContent = 'Drafting with Claude…';
       const result = await post('/api/plan', { text: attachment ? '' : text, attachment, minutesAvailable: budget, energy, localTime: clock(Date.now()) });
       if (!result.ok) { status.textContent = result.data.error || 'Could not draft with Claude. Try the quick draft.'; return; }
       if (account.user && typeof result.data.aiLeft === 'number') { account.user.aiLeft = result.data.aiLeft; renderAccount(); }
+      planContext = [result.data.summary, result.data.tip].filter(Boolean).join(' ');
       let remainingMinutes = budget;
       draft = result.data.blocks.slice(0, 7).flatMap(block => {
         const minutes = Math.min(block.minutes, remainingMinutes);
         if (minutes < 5) return [];
         remainingMinutes -= minutes;
-        return [{ title: block.title, step: block.firstStep || quickFirst(block.title), minutes, source: 'ai', deadline: block.deadline }];
+        return [{ title: block.title, step: block.firstStep || quickFirst(block.title), minutes, source: 'ai', deadline: block.deadline, priority: block.priority, why: block.why }];
       });
     } else {
       draft = localDraft(text, budget, energy)
         .map(item => ({ ...item, step: quickFirst(item.title), source: 'quick' }));
     }
     brainDraft = draft;
+    $('#brainContext').textContent = planContext;
     status.textContent = draft.length ? (useAI ? 'Claude draft ready.' : 'Quick draft ready. No AI call was made.') : 'No tasks fit in the available time.';
     $('#brainReview').hidden = !draft.length;
     $('#brainDraft').replaceChildren(...draft.map(item => {
@@ -599,10 +602,27 @@
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
       checkbox.checked = true;
-      label.append(checkbox, ' ' + item.title + ' · ' + item.minutes + ' min');
-      const step = document.createElement('p');
-      step.textContent = item.step;
-      li.append(label, step);
+      const priority = { high: 'High priority', medium: 'Medium priority', low: 'Low priority' }[item.priority];
+      label.append(checkbox, 'Include · ' + item.minutes + ' min' + (priority ? ' · ' + priority : ''));
+      const edit = (name, value, maxlength) => {
+        const field = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'input';
+        input.maxLength = maxlength;
+        input.value = value;
+        input.addEventListener('input', () => { item[name] = input.value.trim(); });
+        field.append(name === 'title' ? 'Task name' : 'First step', input);
+        return field;
+      };
+      label.className = 'draft-choice';
+      li.append(label, edit('title', item.title, 80), edit('step', item.step, 160));
+      if (item.why) {
+        const why = document.createElement('p');
+        why.className = 'draft-why';
+        why.textContent = item.why;
+        li.append(why);
+      }
       if (item.deadline) {
         const deadline = document.createElement('label');
         deadline.textContent = 'Suggested deadline: ' + item.deadline + '. Confirm a date and time if needed. ';
@@ -617,14 +637,54 @@
   }
 
   async function requestDraft(useAI, attachment) {
-    const buttons = [...$$('#brainForm button'), $('#extractAttachment')];
+    const buttons = [$('#brainAi'), $('#brainQuick'), $('#extractAttachment')];
     buttons.forEach(button => { button.disabled = true; });
     try { await draftBrain(useAI, attachment); }
     finally { buttons.forEach(button => { button.disabled = false; }); }
   }
-  $('#brainForm').addEventListener('submit', event => { event.preventDefault(); requestDraft(false); });
-  $('#brainAi').addEventListener('click', () => requestDraft(true));
-  $('#brainApply').addEventListener('click', () => {
+  const brainText = $('#brainText');
+  const updateBrainCount = () => { $('#brainCount').textContent = brainText.value.length.toLocaleString() + ' / 2,000'; };
+  brainText.addEventListener('input', updateBrainCount);
+  $('#brainSample').addEventListener('click', () => {
+    const sample = 'Outline my history essay due Friday\nEmail my advisor about next semester\nReview two chapters for my biology quiz';
+    brainText.value = [brainText.value.trim(), sample].filter(Boolean).join('\n').slice(0, 2000);
+    updateBrainCount();
+    brainText.focus();
+  });
+  const SpeechInput = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechInput) {
+    const voice = $('#brainVoice');
+    const recognition = new SpeechInput();
+    voice.hidden = false;
+    recognition.lang = document.documentElement.lang;
+    function resetVoice() {
+      voice.textContent = 'Dictate';
+      voice.setAttribute('aria-pressed', 'false');
+    }
+    recognition.onend = resetVoice;
+    recognition.onerror = () => { resetVoice(); $('#brainStatus').textContent = 'Dictation is unavailable. You can still type your thoughts.'; };
+    recognition.onresult = event => {
+      brainText.value = [brainText.value.trim(), event.results[0][0].transcript].filter(Boolean).join('\n').slice(0, 2000);
+      updateBrainCount();
+    };
+    voice.addEventListener('click', () => {
+      if (voice.getAttribute('aria-pressed') === 'true') { recognition.stop(); return; }
+      try {
+        recognition.start();
+        voice.textContent = 'Stop dictation';
+        voice.setAttribute('aria-pressed', 'true');
+        $('#brainStatus').textContent = 'Listening through your browser’s speech service.';
+      } catch { recognition.onerror(); }
+    });
+  }
+  $('#brainForm').addEventListener('submit', event => { event.preventDefault(); requestDraft(true); });
+  $('#brainQuick').addEventListener('click', () => requestDraft(false));
+  function applyBrainDraft(start) {
+    const selectedItems = $$('#brainDraft input[type=checkbox]').filter(input => input.checked);
+    if (selectedItems.some(input => $$('.input[type=text]', input.closest('li')).some(field => !field.value.trim()))) {
+      $('#brainStatus').textContent = 'Give each selected task a name and a first step.';
+      return;
+    }
     const tasks = $$('#brainDraft input[type=checkbox]').flatMap((input, i) => {
       const entry = brainDraft[i];
       const dueAt = new Date(input.closest('li').querySelector('[type=datetime-local]')?.value || '').getTime();
@@ -639,8 +699,11 @@
     });
     $('#brainReview').hidden = true;
     $('#brainStatus').textContent = '';
-    $('#startBtn').focus();
-  });
+    if (start) startSession(tasks[0], focusMinutes());
+    else $('#startBtn').focus();
+  }
+  $('#brainApply').addEventListener('click', () => applyBrainDraft(false));
+  $('#brainStart').addEventListener('click', () => applyBrainDraft(true));
 
   let scheduleDraft = [];
   $('#scheduleDraft').addEventListener('click', () => {
@@ -691,7 +754,8 @@
       const content = await file.text();
       if (input.files[0] !== file) return;
       $('#brainText').value = content.slice(0, 2000);
-      $('#brainText').closest('details').open = true;
+      updateBrainCount();
+      $('#brainStudio').scrollIntoView({ block: 'nearest' });
       $('#brainText').focus();
       status.textContent = content.length > 2000 ? 'Loaded the first 2,000 characters.' : 'Loaded into Brain Dump.';
     } catch {
@@ -714,7 +778,7 @@
       let binary = '';
       for (const byte of bytes) binary += String.fromCharCode(byte);
       const draft = requestDraft(true, { type: file.type, data: btoa(binary) });
-      $('#brainText').closest('details').open = true;
+      $('#brainStudio').scrollIntoView({ block: 'nearest' });
       $('#brainStatus').scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
       await draft;
       if ($('#brainAttachment').files[0] === file) $('#brainAttachment').value = '';
@@ -1291,30 +1355,60 @@
   });
 
   /* ---------- PROGRESS: evidence of effort ---------- */
+  const planetNames = { violet: 'Lavender', blue: 'Sky blue', gold: 'Warm gold' };
+  const starsPerPage = 18;
+  let worldPage = null;
+  let observedDay = null;
   function renderWorld() {
-    const days = new Set([...(state.worldDays || []), ...startsList().map(dayKey)]).size;
-    const sky = $('#worldSky');
-    const color = ['violet', 'blue', 'gold'].includes(state.worldColor) ? state.worldColor : 'violet';
-    sky.dataset.planet = color;
-    $('#worldColor').value = color;
-    sky.querySelectorAll('.world-star').forEach(star => star.remove());
-    for (let i = 0; i < Math.min(days, 60); i++) {
-      const star = document.createElement('i');
-      star.className = 'world-star';
-      star.style.left = (4 + (i * 37 + 15) % 92) + '%';
-      star.style.top = (5 + (i * 53 + 8) % 88) + '%';
-      sky.append(star);
-    }
-    $('#worldCount').textContent = days === 1 ? '1 star earned' : days + ' stars earned';
-    $('#worldNote').textContent = days
-      ? 'Your stars stay here when you take a break.'
-      : 'Start a focus session whenever you’re ready to earn your first star.';
+    const days = [...new Set([...(state.worldDays || []), ...startsList().map(dayKey)])]
+      .map(key => new Date(...key.split('-').map(Number)))
+      .filter(date => Number.isFinite(date.getTime())).sort((a, b) => a - b);
+    const pages = Math.max(1, Math.ceil(days.length / starsPerPage));
+    worldPage = Math.max(0, Math.min(worldPage ?? pages - 1, pages - 1));
+    const dates = days.slice(worldPage * starsPerPage, (worldPage + 1) * starsPerPage);
+    const color = Object.hasOwn(planetNames, state.worldColor) ? state.worldColor : 'violet';
+    $('#worldSky').dataset.planet = color;
+    $('#worldPlanetName').textContent = planetNames[color];
+    $$('[data-planet]', $('.world-palette')).forEach(button => button.setAttribute('aria-pressed', String(button.dataset.planet === color)));
+    $('#worldCount').textContent = days.length + (days.length === 1 ? ' star earned' : ' stars earned');
+    $('#worldPage').textContent = pages > 1 ? (worldPage + 1) + ' / ' + pages : 'Star map';
+    $('#worldPrev').disabled = worldPage === 0;
+    $('#worldNext').disabled = worldPage >= pages - 1;
+    const nodes = dates.map((date, i) => {
+      const button = document.createElement('button');
+      const angle = i * 2.39996 + .45;
+      const radius = 27 + (i % 3) * 6;
+      button.type = 'button';
+      button.className = 'world-star';
+      button.style.left = (50 + Math.cos(angle) * radius) + '%';
+      button.style.top = (49 + Math.sin(angle) * radius) + '%';
+      const label = date.toLocaleDateString(undefined, { dateStyle: 'long' });
+      button.setAttribute('aria-label', 'Focus star for ' + label);
+      button.title = label;
+      button.setAttribute('aria-pressed', String(observedDay === label));
+      button.addEventListener('click', () => {
+        observedDay = label;
+        $('#worldEntryTitle').textContent = label;
+        $('#worldNote').textContent = 'You began a focus session on this day.';
+        nodes.forEach(node => node.setAttribute('aria-pressed', String(node === button)));
+      });
+      return button;
+    });
+    $('#worldStars').replaceChildren(...nodes);
+    $('#worldEntryTitle').textContent = observedDay || (days.length ? 'Explore your stars' : 'Your sky is waiting');
+    $('#worldNote').textContent = observedDay ? 'You began a focus session on this day.' : days.length
+      ? 'Pick a star to see when you earned it. Your stars stay through breaks.'
+      : 'Your first star appears when you begin a focus session.';
   }
-  $('#worldColor').addEventListener('change', event => {
-    state.worldColor = event.target.value;
+  $('.world-palette').addEventListener('click', event => {
+    const choice = event.target.closest('[data-planet]');
+    if (!choice) return;
+    state.worldColor = choice.dataset.planet;
     save();
     renderWorld();
   });
+  $('#worldPrev').addEventListener('click', () => { worldPage--; observedDay = null; renderWorld(); });
+  $('#worldNext').addEventListener('click', () => { worldPage++; observedDay = null; renderWorld(); });
   function startsList() {
     const starts = state.sessions.map(s => s.start);
     state.tasks.forEach(t => { if (t.firstStartAt && !state.sessions.some(s => s.taskId === t.id)) starts.push(t.firstStartAt); });
