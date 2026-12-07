@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-  <title>Lumio App Demo</title>
+  <title>Lumio · Workspace</title>
   <meta name="description" content="Try the Lumio app in your browser: plan your day with AI, start a five-minute focus, and make progress with friends." />
   <meta name="theme-color" content="#F4F5F0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z' fill='%2315241F'/%3E%3C/svg%3E" />
@@ -12,6 +12,7 @@
   <link rel="preload" href="fonts/pjs-700.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/pjs-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="app.css" />
+  <link rel="stylesheet" href="window-print.css" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -57,68 +58,53 @@
 
   <a class="skip" href="#app">Skip to the app</a>
 
-  <header class="d-top">
-    <a class="d-brand" href="/" aria-label="Lumio home"><svg class="ic"><use href="#i-logo"/></svg><span>Lumio</span></a>
-    <span class="d-pill">App Demo</span>
-    <span class="d-spacer"></span>
-    <a class="d-back" href="/"><svg class="ic"><use href="#i-back"/></svg>Back to website</a>
-    <button class="d-full" type="button" id="fullBtn"><svg class="ic"><use href="#i-expand"/></svg><span>Fullscreen</span></button>
-  </header>
-
-  <main class="d-stage">
-    <section class="d-intro" aria-labelledby="demoTitle">
-      <h1 id="demoTitle">Lumio App Demo</h1>
-      <p class="d-sub">Mobile-first <span aria-hidden="true">•</span> coming soon</p>
-      <p class="d-lead">This is the real Lumio app, running in your browser. Tap around: everything works.</p>
-      <ol class="d-tips">
-        <li><b>Tell Lumio what's on your mind.</b> AI turns it into a plan you can edit.</li>
-        <li><b>Start a 5-minute focus.</b> One small step, then keep going if you want.</li>
-        <li><b>Grow your town.</b> Every focus adds to it. Nothing ever decays.</li>
-      </ol>
-      <p class="d-note">The Lumio mobile app isn't in the App Store or Google Play yet. Friends shown before you connect your own are labeled as demo data.</p>
-    </section>
-
-    <div class="device-wrap" id="deviceWrap">
-      <div class="device" id="device">
-        <div class="island" aria-hidden="true"></div>
-        <div class="statusbar" aria-hidden="true"><span id="sbTime">9:41</span><span class="sb-icons"><i class="sb-sig"></i><i class="sb-wifi"></i><i class="sb-bat"></i></span></div>
-
-        <div class="app" id="app" data-tab="today">
-
-          <!-- ============ TODAY ============ -->
-          <section class="screen" data-screen="today" aria-labelledby="greetName">
-            <div class="today-hero">
-              <img class="hero-land" id="heroLand" src="art/land-morning.svg" alt="" />
-              <div class="top-row">
-                <div class="brand"><svg class="ic"><use href="#i-logo"/></svg><span>Lumio</span></div>
-                <button class="icon-btn" type="button" id="bellBtn" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><i class="dot" id="bellDot" hidden></i></button>
-              </div>
-              <p class="greet-1" id="greet1">Good morning,</p>
-              <h1 class="greet-2"><span id="greetName">there</span> <span class="wave" aria-hidden="true">👋</span></h1>
-              <p class="greet-3" id="greet3">Stay focused, make progress, together.</p>
+  <main class="app" id="app" tabindex="-1" data-tab="today">
+          <header class="studio-bar">
+            <a class="studio-brand" href="/" aria-label="Lumio home"><svg class="ic"><use href="#i-logo"/></svg>Lumio</a>
+            <div class="studio-tools">
+              <button type="button" id="seeAllBtn" aria-label="Quick actions" aria-keyshortcuts="Control+k Meta+k"><svg class="ic"><use href="#i-layers"/></svg><span>Actions</span><kbd id="actionKeys">Ctrl K</kbd></button>
+              <button class="icon-btn" type="button" id="bellBtn" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><i class="dot" id="bellDot" hidden></i></button>
             </div>
-
-            <button class="mind" type="button" id="mindBtn">
-              <svg class="ic spark"><use href="#i-spark"/></svg>
-              <span>What's on your mind today?</span>
-              <svg class="ic mic"><use href="#i-mic"/></svg>
-            </button>
-
-            <button class="suggest" type="button" id="suggestCard" aria-describedby="suggestWhy">
-              <span class="s-label"><svg class="ic"><use href="#i-spark"/></svg>AI Suggestion</span>
-              <span class="s-text" id="suggestText">Tell Lumio what's on your mind and it'll pick where to start.</span>
-              <span class="s-why" id="suggestWhy"></span>
-              <span class="s-go" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></span>
-            </button>
-
-            <button class="btn-lime" type="button" id="primaryBtn"><svg class="ic"><use href="#i-play"/></svg><span id="primaryLabel">Start 5 min focus</span></button>
-
-            <div class="sec-head"><h2>Quick actions</h2><button type="button" class="see-all" id="seeAllBtn">See all <svg class="ic"><use href="#i-chev"/></svg></button></div>
-            <div class="quick">
-              <button type="button" class="qa qa-lav" data-qa="add"><span class="qa-ic"><svg class="ic"><use href="#i-check-sq"/></svg></span>Add task</button>
-              <button type="button" class="qa qa-lime" data-qa="focus"><span class="qa-ic"><svg class="ic"><use href="#i-timer"/></svg></span>Focus</button>
-              <button type="button" class="qa qa-blue" data-qa="together"><span class="qa-ic"><svg class="ic"><use href="#i-users"/></svg></span>Together</button>
-              <button type="button" class="qa qa-peach" data-qa="plan"><span class="qa-ic"><svg class="ic"><use href="#i-sprout"/></svg></span>Plan day</button>
+          </header>
+          <section class="screen" data-screen="today" aria-labelledby="todayTitle">
+            <header class="studio-heading">
+              <p class="plate-label" id="todayDate"></p>
+              <h1 id="todayTitle">Today's <em>focus.</em></h1>
+            </header>
+            <div class="studio-layout">
+              <section class="instrument" aria-label="Focus window">
+                <div class="window-face instrument-print">
+                  <window-print id="todayPrint" minutes="5" aria-hidden="true"></window-print>
+                  <div class="readout" aria-hidden="true"><span>Focus window</span><b id="todayDial">05′</b></div>
+                </div>
+                <div class="instrument-body">
+                  <div class="studio-time">
+                    <span id="windowLabel" class="plate-label">Time available</span>
+                    <div class="window-keys" id="windowKeys" role="group" aria-labelledby="windowLabel">
+                      <button type="button" aria-pressed="true" data-window="5">5 min</button>
+                      <button type="button" aria-pressed="false" data-window="15">15 min</button>
+                      <button type="button" aria-pressed="false" data-window="30">30 min</button>
+                    </div>
+                  </div>
+                  <div id="windowResult" aria-live="polite" aria-atomic="true">
+                    <p class="plate-label" id="pickLabel">Suggested start</p>
+                    <h2 id="suggestText"></h2>
+                    <p id="suggestWhy"></p>
+                  </div>
+                  <button class="studio-start" type="button" id="primaryBtn"><svg class="ic"><use href="#i-play"/></svg><span id="primaryLabel">Start focus</span></button>
+                </div>
+              </section>
+              <aside class="studio-agenda" aria-label="Today’s tasks and capture">
+                <div class="queue-head"><h2>In your queue</h2><button type="button" data-qa="planner">Planner</button></div>
+                <ul id="studioQueue" aria-label="Choose a focus task"></ul>
+                <p class="queue-empty" id="queueEmpty" hidden>Your queue is clear. Add a task or start an open session.</p>
+                <button type="button" class="studio-add" data-qa="add"><svg class="ic"><use href="#i-plus"/></svg>Add a task</button>
+                <div class="capture-tools"><button class="capture-entry" type="button" id="mindBtn">
+                  <svg class="ic"><use href="#i-spark"/></svg><span><strong>Brain dump</strong><small>Turn loose thoughts into a plan.</small></span><svg class="ic"><use href="#i-chev"/></svg>
+                </button>
+                  <button type="button" class="voice-entry" id="voiceEntry" aria-label="Dictate a brain dump" title="Dictate a brain dump" hidden><svg class="ic"><use href="#i-mic"/></svg></button>
+                </div>
+              </aside>
             </div>
           </section>
 
@@ -447,6 +433,11 @@
                 <div><span class="f-label">Now</span><p id="fStep">Open what you need. That's it.</p></div>
                 <button type="button" class="f-stepdone" id="fStepDone" aria-label="Step done, show the next one"><svg class="ic"><use href="#i-check"/></svg></button>
               </div>
+              <details class="pickup" id="pickupBox"><summary>Leave a pickup note</summary>
+                <label for="pickupText">Where should you start next time?</label>
+                <textarea id="pickupText" maxlength="280" rows="2" placeholder="Next time, start with…" aria-describedby="pickupHint"></textarea>
+                <small id="pickupHint">Saved on this device as you type.</small>
+              </details>
               <button type="button" class="f-link" id="fStuck">I'm stuck</button>
             </div>
             <div class="f-main" id="fDoneView" hidden>
@@ -470,23 +461,12 @@
           </section>
 
           <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toastMsg"></span><button type="button" id="toastAct" hidden></button></div>
-        </div>
-      </div>
-    </div>
-
-    <aside class="d-onehand" aria-labelledby="ohTitle">
-      <h2 id="ohTitle">Built for one-handed use</h2>
-      <p>Every key action (focus, plan, collaborate, track progress) is within easy thumb reach.</p>
-      <ul>
-        <li><span><svg class="ic"><use href="#i-users"/></svg></span>Thumb-friendly navigation</li>
-        <li><span><svg class="ic"><use href="#i-layers"/></svg></span>Key actions in the bottom half</li>
-        <li><span><svg class="ic"><use href="#i-cal"/></svg></span>Bottom sheets, not pop-ups</li>
-      </ul>
-    </aside>
   </main>
 
   <script src="/when.js"></script>
   <script src="district.js"></script>
+  <script src="focus-window.js"></script>
+  <script src="window-print.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

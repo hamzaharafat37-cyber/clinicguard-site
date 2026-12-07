@@ -9,7 +9,7 @@
   const KEY = 'lumio:demo:v1';
   const DEMO = { email: 'demo@demo.com', password: 'password123!' };
   const MIN = 60000;
-  const app = $('#app'), device = $('#device');
+  const app = $('#app');
 
   /* ---------------- dates ---------------- */
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -99,21 +99,22 @@
     const sh = $('#' + id); const scrim = $('#scrim');
     scrim.hidden = false; scrim.classList.remove('out'); sh.hidden = false; sh.classList.remove('out'); sh.style.transform = '';
     openSheetEl = sh;
-    setTimeout(() => { const f = sh.querySelector('textarea, input:not([type=file]):not([type=checkbox]):not([type=date]), .sh-body button, .sh-body .row-btn'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus({ preventScroll: true }); else sh.querySelector('[data-close]').focus({ preventScroll: true }); }, 60);
+    setTimeout(() => { if (openSheetEl !== sh) return; const f = sh.querySelector('textarea, input:not([type=file]):not([type=checkbox]):not([type=date]), .sh-body button, .sh-body .row-btn'); if (f && !matchMedia('(pointer:coarse)').matches) f.focus({ preventScroll: true }); else sh.querySelector('[data-close]').focus({ preventScroll: true }); }, 60);
   }
   function closeSheet(instant) {
     const sh = openSheetEl; if (!sh) return;
     openSheetEl = null; const scrim = $('#scrim');
-    const done = () => { sh.hidden = true; sh.classList.remove('out'); if (!openSheetEl) { scrim.hidden = true; scrim.classList.remove('out'); } };
+    const done = () => { if (openSheetEl === sh) return; sh.hidden = true; sh.classList.remove('out'); if (!openSheetEl) { scrim.hidden = true; scrim.classList.remove('out'); } };
     if (instant) done(); else { sh.classList.add('out'); scrim.classList.add('out'); setTimeout(done, 200); }
-    if (opener && opener.focus && !instant) opener.focus({ preventScroll: true });
+    if (opener?.isConnected && !instant) opener.focus({ preventScroll: true });
   }
   $('#scrim').addEventListener('click', () => closeSheet());
   document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && openSheetEl) { e.preventDefault(); closeSheet(); }
-    if (e.key === 'Tab' && openSheetEl) { // keep focus inside the open sheet
-      const f = $$('button:not([disabled]), input, textarea, [tabindex]:not([tabindex="-1"])', openSheetEl).filter(x => x.offsetParent !== null);
+    const dialog = openSheetEl || (!$('#focus').hidden && $('#focus'));
+    if (e.key === 'Tab' && dialog) {
+      const f = $$('button:not([disabled]), a[href], summary, input, textarea, [tabindex]:not([tabindex="-1"])', dialog).filter(x => x.getClientRects().length);
       if (!f.length) return; const first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
@@ -148,33 +149,58 @@
   function streak() { let n = 0, k = today(); if (!minsOn(k)) k = addDays(k, -1); while (minsOn(k) > 0 || S.sessions.some(s => dayKey(new Date(s.start)) === k)) { n++; k = addDays(k, -1); } return n; }
   const sessionDays = n => { let c = 0; for (let i = 0; i < n; i++) if (S.sessions.some(s => dayKey(new Date(s.start)) === addDays(today(), -i))) c++; return c; };
 
-  function suggestion() {
-    const list = todays().filter(t => !t.done);
-    if (!list.length) return null;
-    const dueRank = t => t.dueAt || (t.date && t.date < today() ? 1 : Infinity);
-    const pick = [...list].sort((a, b) => (b.high ? 1 : 0) - (a.high ? 1 : 0) || dueRank(a) - dueRank(b) || (a.minutes || 30) - (b.minutes || 30))[0];
-    let why = pick.high ? "It's marked high priority." : pick.dueAt ? `It's due ${fmtDue(pick.dueAt)}.` : pick.date < today() ? 'It carried over from an earlier day.' : (list.length > 1 ? "It's the quickest win on your list." : "It's the only thing left today.");
-    if (pick.why) why = pick.why;
-    const m = pick.minutes || 30;
-    const text = m >= 45 ? `A focused ${m}-minute block will set you up for a productive day.` : `Knock out “${pick.title}”. It's about ${m} minutes.`;
-    return { task: pick, text, why: m >= 45 ? `Start “${pick.title}” with just 5 minutes.` : why };
+  const windowOptions = window.LumioWindow.durations;
+  const incomingWindow = Number(new URLSearchParams(location.search).get('window'));
+  let focusWindow = [incomingWindow, S.settings.focusWindow].find(value => windowOptions.includes(value)) || 5;
+  if (windowOptions.includes(incomingWindow)) {
+    S.settings.focusWindow = focusWindow;
+    save();
+  }
+  let chosenTask = null;
+  function windowChoices() {
+    const ranked = window.LumioWindow.rank(S.tasks, focusWindow, today());
+    return { ranked, pick: ranked.find(choice => choice.task.id === chosenTask) || ranked[0] };
   }
   const fmtDue = ms => { const d = new Date(ms); const k = dayKey(d); const time = d.getHours() || d.getMinutes() ? ` ${d.toLocaleTimeString([], { hour: 'numeric', minute: d.getMinutes() ? '2-digit' : undefined })}` : ''; return (k === today() ? 'today' : k === addDays(today(), 1) ? 'tomorrow' : `${WD[d.getDay()]}`) + time; };
 
   /* ---------------- render: Today ---------------- */
   function renderToday() {
-    const h = new Date().getHours();
-    const part = h >= 5 && h < 12 ? 'morning' : h >= 12 && h < 17 ? 'afternoon' : 'evening';
-    $('#greet1').textContent = S.name ? `Good ${part},` : `Good ${part}.`;
-    const land = `art/land-${part}.svg`; if (!$('#heroLand').src.endsWith(land)) $('#heroLand').src = land;
-    $('#greetName').textContent = S.name || "Let's begin";
-    const list = todays(), left = list.filter(t => !t.done).length;
-    $('#greet3').textContent = !list.length ? 'Stay focused, make progress, together.' : left ? `${left} ${left === 1 ? 'thing' : 'things'} left today. Start small.` : "Everything's done today. Nice work.";
-    const s = suggestion();
-    $('#suggestText').textContent = S.focus ? `You're in the middle of “${S.focus.title}”.` : s ? s.text : list.length ? "You've cleared today. Want to set up tomorrow?" : "Tell Lumio what's on your mind and it'll pick where to start.";
-    $('#suggestWhy').textContent = S.focus ? 'Pick up right where you left off.' : s ? s.why : '';
-    const lbl = $('#primaryLabel');
-    lbl.textContent = S.focus ? 'Continue focusing' : s ? 'Start 5 min focus' : list.length ? 'Review your plan' : 'Plan my day';
+    const { ranked, pick } = windowChoices();
+    const minutes = focusWindow;
+    $('#todayDate').textContent = new Date().toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' });
+    $('#todayDial').textContent = String(minutes).padStart(2, '0') + '′';
+    const print = $('#todayPrint');
+    if (print.getAttribute('minutes') !== String(minutes)) print.setAttribute('minutes', minutes);
+    for (const key of $('#windowKeys').children) {
+      key.setAttribute('aria-pressed', String(Number(key.dataset.window) === minutes));
+      key.disabled = !!S.focus;
+    }
+    const task = pick?.task;
+    $('#pickLabel').textContent = S.focus ? 'Session in progress' : task?.sample ? 'Sample plan · suggested start' : chosenTask && chosenTask === task?.id ? 'Your selection' : task ? 'Suggested start' : 'Open session';
+    $('#suggestText').textContent = S.focus?.title || task?.title || 'A little room to focus.';
+    let reason = 'Pick one thing as you begin, or add a task to your queue.';
+    if (task) {
+      const fit = pick.fits ? 'Fits your window.' : 'Use this window for the first part.';
+      reason = task.pickup ? 'Your pickup note · ' + task.pickup : [fmtMin(task.minutes || 30) + ' estimated.', fit,
+        task.dueAt ? 'Due ' + fmtDue(task.dueAt) + '.' : task.high ? 'Marked high priority.' : ''].filter(Boolean).join(' ');
+    }
+    $('#suggestWhy').textContent = S.focus ? 'Continue from where you paused.' : reason;
+    $('#primaryLabel').textContent = S.focus ? 'Return to session' : 'Start ' + (pick?.duration || minutes) + ' min focus';
+    const queue = $('#studioQueue');
+    const visible = ranked.slice(0, 4);
+    if (pick && !visible.includes(pick)) visible[visible.length - 1] = pick;
+    const rows = visible.map(({task: item}) => {
+      const selected = item.id === task?.id;
+      return '<li><button type="button" aria-pressed="' + selected + '" data-pick="' + esc(item.id) + '"' + (S.focus ? ' disabled' : '') + '><i aria-hidden="true"></i><strong>' + esc(item.title) + '</strong><small>' + fmtMin(item.minutes || 30) + '</small></button></li>';
+    }).join('');
+    // Keep a keyboard user's position across the periodic buddy refresh.
+    if (rows !== queue.dataset.markup) {
+      const focused = document.activeElement?.dataset.pick;
+      queue.innerHTML = rows;
+      queue.dataset.markup = rows;
+      if (focused) Array.from(queue.querySelectorAll('button')).find(b => b.dataset.pick === focused)?.focus({preventScroll:true});
+    }
+    $('#queueEmpty').hidden = !!ranked.length;
     const inbox = (together.data && together.data.inbox) || [];
     $('#bellDot').hidden = !inbox.length;
     $('#bellBtn').setAttribute('aria-label', inbox.length ? `Notifications, ${inbox.length} new` : 'Notifications');
@@ -182,18 +208,31 @@
   $('#primaryBtn').addEventListener('click', () => {
     haptic(12);
     if (S.focus) return showFocus();
-    const s = suggestion();
-    if (s) return startFocus(s.task, 5);
-    if (todays().length) return go('planner');
-    openMind();
+    const { pick } = windowChoices();
+    startFocus(pick?.task || null, pick?.duration || focusWindow);
   });
-  $('#suggestCard').addEventListener('click', () => { const s = suggestion(); if (S.focus) return showFocus(); if (s) { sel = s.task.id; selDate = today(); go('planner'); } else openMind(); });
+  $('#windowKeys').addEventListener('click', event => {
+    const key = event.target.closest('[data-window]');
+    if (!key || S.focus) return;
+    focusWindow = Number(key.dataset.window);
+    chosenTask = null;
+    S.settings.focusWindow = focusWindow;
+    save(); renderToday();
+  });
+  $('#studioQueue').addEventListener('click', event => {
+    const item = event.target.closest('[data-pick]');
+    if (!item || S.focus) return;
+    chosenTask = item.dataset.pick;
+    renderToday();
+    if (matchMedia('(max-width:760px)').matches) $('#windowResult').scrollIntoView({block:'center'});
+  });
   $('#mindBtn').addEventListener('click', () => openMind());
   $('#seeAllBtn').addEventListener('click', () => openSheet('sh-all'));
   document.addEventListener('click', e => {
     const q = e.target.closest('[data-qa]'); if (!q) return;
     const a = q.dataset.qa; if (openSheetEl) closeSheet(true);
     if (a === 'add') openTask();
+    else if (a === 'planner') go('planner');
     else if (a === 'focus') openFocusPick();
     else if (a === 'together') go('together');
     else if (a === 'plan') openMind();
@@ -330,7 +369,8 @@
     else { const t = { id: uid(), title, minutes, high, date, dueAt, steps: [], done: false, createdAt: Date.now() }; S.tasks.push(t); sel = t.id; }
     save(); closeSheet(); if (date) selDate = date; haptic(12);
     toast(editing ? 'Saved.' : `Added to ${fmtDay(date).toLowerCase() === 'today' ? 'today' : fmtDay(date)}.`);
-    if (!editing && tab !== 'planner') go('planner'); else renderAll();
+    if (!editing && tab === 'today' && date === today()) chosenTask = sel;
+    if (!editing && tab !== 'planner' && date !== today()) go('planner'); else renderAll();
   });
   $('#tDelete').addEventListener('click', () => {
     const t = editing; if (!t) return; const i = S.tasks.indexOf(t); S.tasks.splice(i, 1); save(); closeSheet(); renderAll();
@@ -369,6 +409,8 @@
   });
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR) {
+    $('#voiceEntry').hidden = false;
+    $('#voiceEntry').onclick = () => { openMind(); $('#micBtn').click(); };
     $('#micBtn').hidden = false; let rec = null;
     $('#micBtn').addEventListener('click', () => {
       if (rec) { rec.stop(); return; }
@@ -380,7 +422,6 @@
       $('#micBtn').classList.add('mic-on'); $('#micBtn span').textContent = 'Listening… tap to stop'; rec.start();
     });
   }
-  $('#mindBtn .mic').addEventListener('click', e => { if (SR) { e.stopPropagation(); openMind(); setTimeout(() => $('#micBtn').click(), 350); } });
   $('#mindCancel').addEventListener('click', () => { mindAbort++; mindView('mindInputArea'); });
   $('#mindGo').addEventListener('click', async () => {
     const text = $('#mindText').value.trim();
@@ -475,18 +516,27 @@
   function showFocus(fresh) {
     const f = S.focus; if (!f) return;
     if (openSheetEl) closeSheet(true);
-    const el = $('#focus'); el.hidden = false; el.classList.remove('out'); device.classList.add('focus-on'); app.classList.add('focus-on');
+    const el = $('#focus'); el.hidden = false; el.classList.remove('out'); app.classList.add('focus-on');
     el.dataset.env = S.settings.env; el.classList.toggle('calm', !!S.settings.calm);
     $('#fRun').hidden = false; $('#fCtrls').hidden = false; $('#fDoneView').hidden = true; $('#fDoneCtrls').hidden = true;
+    const task = taskById(f.taskId);
+    $('#pickupBox').hidden = !task;
+    $('#pickupBox').open = false;
+    $('#pickupText').value = task?.pickup || '';
+    $('#pickupBox summary').textContent = task?.pickup ? 'Your pickup note' : 'Leave a pickup note';
     renderFocusMeta(); tickFocus(); clearInterval(fTimer); fTimer = setInterval(tickFocus, 250);
     if (S.settings.sound) startSound();
     setTimeout(() => $('#fPause').focus({ preventScroll: true }), fresh ? 400 : 50);
   }
+  $('#pickupText').addEventListener('input', event => {
+    const task = S.focus && taskById(S.focus.taskId);
+    if (task) { task.pickup = event.target.value.slice(0, 280); save(); }
+  });
   function renderFocusMeta() {
     const f = S.focus; if (!f) return; const t = f.taskId && taskById(f.taskId);
     $('#fTask').textContent = f.title;
     const st = currentStep(t);
-    $('#fStep').textContent = st ? st.text : t ? (t.steps && t.steps.length ? `Keep going on “${t.title}”, or finish when you're ready.` : 'Open what you need. That\'s it.') : 'Pick one small thing and begin.';
+    $('#fStep').textContent = st ? st.text : t?.pickup ? t.pickup : t ? (t.steps && t.steps.length ? `Keep going on “${t.title}”, or finish when you're ready.` : 'Open what you need. That\'s it.') : 'Pick one small thing and begin.';
     $('#fStepDone').hidden = !st;
     $('#fEnvName').textContent = (ENVS.find(e => e[0] === S.settings.env) || ENVS[0])[1];
     const b = buddy(); $('#fWith').hidden = !f.shared; if (f.shared && b) $('#fWith').textContent = `${b.name} can see you're focusing`;
@@ -538,7 +588,11 @@
     setTimeout(() => $('#fMore').focus({ preventScroll: true }), 80);
     renderAll();
   }
-  function closeFocus() { const el = $('#focus'); el.classList.add('out'); device.classList.remove('focus-on'); app.classList.remove('focus-on'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 280); }
+  function closeFocus() { const el = $('#focus'); el.classList.add('out'); app.classList.remove('focus-on'); setTimeout(() => {
+      if (!el.classList.contains('out')) return;
+      el.hidden = true; el.classList.remove('out');
+      if (!openSheetEl && tab === 'today') $('#primaryBtn').focus({preventScroll:true});
+    }, 280); }
   $('#fMore').addEventListener('click', () => { const t = taskById($('#fMore').dataset.task); S.focus = null; startFocus(t, 5); });
   $('#fFinish').addEventListener('click', () => { closeFocus(); go('today'); });
   $('#fRelay').addEventListener('click', async () => {
@@ -829,17 +883,12 @@
   /* ---------------- all ---------------- */
   function renderAll() { renderToday(); renderPlanner(); renderTogether(); renderProgress(); }
 
-  /* ---------------- device frame ---------------- */
-  function fit() {
-    const wrap = $('#deviceWrap'); if (matchMedia('(max-width:600px)').matches) { wrap.style.removeProperty('--scale'); return; }
-    const s = Math.min(1, (innerHeight - 96) / 868, (innerWidth - 40) / 414); wrap.style.setProperty('--scale', Math.max(0.55, s).toFixed(3));
-  }
-  addEventListener('resize', fit); fit();
-  const clock = () => { const d = new Date(); $('#sbTime').textContent = `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  clock(); setInterval(clock, 30000);
-  $('#fullBtn').addEventListener('click', async () => {
-    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); } catch { /* not allowed */ }
-    setTimeout(fit, 200);
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) $('#actionKeys').textContent = '⌘ K';
+  document.addEventListener('keydown', event => {
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k' || openSheetEl || !$('#focus').hidden) return;
+    event.preventDefault();
+    $('#seeAllBtn').focus();
+    openSheet('sh-all');
   });
 
   /* ---------------- boot ---------------- */
@@ -847,6 +896,15 @@
     const h = location.hash.replace(/^#\/?/, '');
     const j = h.match(/^join\/([A-Za-z0-9_-]{20,100})/);
     if (j) { try { sessionStorage.setItem('lumio:join', j[1]); } catch { /* private mode */ } history.replaceState(null, '', location.pathname + location.search + '#together'); go('together', false); openJoin(j[1]); return; }
+    if (h === 'capture') {
+      go('today', false); openMind();
+      try {
+        $('#mindText').value = sessionStorage.getItem('lumio:landing-draft') || $('#mindText').value;
+        sessionStorage.removeItem('lumio:landing-draft');
+      } catch { /* capture still works without storage */ }
+      history.replaceState(null, '', location.pathname + '#today');
+      return;
+    }
     if (h === 'account') { go('progress', false); openAccount(); return; }
     go(h || 'today', push);
   }
@@ -855,9 +913,14 @@
   if (S.focus) { showFocus(); }
   loadMe().then(async () => {
     const q = new URLSearchParams(location.search);
+    if (q.has('window')) {
+      q.delete('window');
+      history.replaceState(null, '', location.pathname + (q.size ? '?' + q.toString() : '') + location.hash);
+    }
     // "Try the demo account" on the website
     if (q.get('demo') === '1') { history.replaceState(null, '', location.pathname + location.hash); if (!account.user || account.user.email !== DEMO.email) await demoLogin(); }
     // text typed into the website's hero box
+    if (account.user && openSheetEl?.id === 'sh-account') openAccount();
     const pre = q.get('q');
     if (pre) { history.replaceState(null, '', location.pathname + location.hash); openMind(); $('#mindText').value = pre.slice(0, 2000); $('#mindGo').click(); }
     // a pending invite after logging in

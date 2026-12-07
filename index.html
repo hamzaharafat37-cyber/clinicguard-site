@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Lumio · Life is a lot. Make it lighter.</title>
+  <title>Lumio · Find your focus window.</title>
   <meta name="description" content="Lumio turns what feels heavy into one small first step, gives you five calm minutes to start, and lets a friend see you show up." />
-  <meta property="og:title" content="Lumio · Life is a lot. Make it lighter." />
+  <meta property="og:title" content="Lumio · Find your focus window." />
   <meta property="og:description" content="One small first step, five calm minutes, and a friend who sees you show up." />
   <meta name="theme-color" content="#F4F5F0" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231E5B4F'/%3E%3Cpath d='M16 5.5c.6 5.6 3.4 8.4 9 9-5.6.6-8.4 3.4-9 9-.6-5.6-3.4-8.4-9-9 5.6-.6 8.4-3.4 9-9Z' fill='%23FFC548'/%3E%3C/svg%3E" />
@@ -14,6 +14,9 @@
   <link rel="preload" href="app/fonts/pjs-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="app/fonts/pjs-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="home.css" />
+  <link rel="stylesheet" href="/app/window-print.css" />
+  <script src="/app/focus-window.js" defer></script>
+  <script src="/app/window-print.js" defer></script>
   <script src="home.js" defer></script>
 </head>
 <body>
@@ -30,7 +33,7 @@
       </div>
       <div class="nav-right">
         <a class="nav-login" href="/app/#account">Log in</a>
-        <a class="btn btn-primary btn-sm" href="/app/">Open App Demo</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Open Lumio</a>
       </div>
     </nav>
   </header>
@@ -39,59 +42,43 @@
     <!-- HERO -->
     <section class="hero wrap" aria-labelledby="heroTitle">
       <div class="hero-copy">
-        <p class="eyebrow">For anyone who struggles to get started</p>
-        <h1 id="heroTitle">Life is a lot.<br /><span>Make it lighter.</span></h1>
-        <p class="lead">Lumio turns what feels heavy into one small first step, gives you five calm minutes to start, and lets a friend see you show up.</p>
+        <p class="eyebrow">A focus workspace for students</p>
+        <h1 id="heroTitle">Find your<br/><em>opening.</em></h1>
+        <p class="lead">Five minutes before class? Half an hour between plans? Give Lumio the time you have. Find one thing you can start.</p>
         <div class="hero-cta">
-          <a class="btn btn-glow btn-xl" href="/app/" id="heroOpen">Open App Demo
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-          <a class="btn btn-ghost btn-xl" href="/app/?demo=1">Try the demo account</a>
+          <a class="btn btn-glow btn-xl" href="/app/" id="heroOpen">Open my workspace</a>
+          <a class="demo-link" href="/app/?demo=1">Try the demo account</a>
         </div>
-        <p class="fine">Free. No sign-up needed. Graders: one click logs in as <b>demo@demo.com</b> · <b>password123!</b></p>
-        <form class="ask" id="askForm" action="/app/" method="get">
-          <label for="askInput">Or tell Lumio what's on your mind</label>
-          <div class="ask-row">
-            <input id="askInput" name="q" maxlength="300" autocomplete="off" placeholder="Calc exam Friday and I haven't started…" />
-            <button type="submit" class="btn btn-soft" aria-label="Get my first step">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
-          </div>
-        </form>
       </div>
-      <div class="orb-stage" id="orbStage" aria-hidden="true">
-        <div class="halo"></div>
-        <i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>
-        <div class="orb-float">
-          <div class="orb" id="orb">
-            <div class="orb-ring"></div>
-            <div class="orb-shine"></div>
-            <div class="orb-slides">
-              <div class="slide on"><small>What feels heavy?</small><b>"Essay due Friday. Haven't started."</b></div>
-              <div class="slide"><small>Your first step</small><b>Open the prompt and read the first question.</b></div>
-              <div class="slide"><small>Focusing</small><b class="clock">4:58</b><span>just five minutes</span></div>
-              <div class="slide"><small>Done</small><b>You started.<br/>That counts.</b></div>
-            </div>
-            <div class="orb-dots"><i class="on"></i><i></i><i></i><i></i></div>
-          </div>
+      <div class="print-demo" aria-label="Interactive focus window example">
+        <div class="window-face poster">
+          <window-print aria-hidden="true" minutes="5"></window-print>
+          <div class="readout" aria-hidden="true"><span>Focus window</span><b id="demoDial">05′</b></div>
         </div>
-        <div class="chip c1" style="--d:38;--r:6"><i class="dot g"></i>Maya saw you show up</div>
-        <div class="chip c2" style="--d:-30;--r:-8"><i class="dot y"></i>+5 min · your town grew</div>
-        <div class="chip c3" style="--d:24;--r:4"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>Your buddy never sees your tasks</div>
+        <div class="plate-controls">
+          <div class="demo-time"><span class="plate-label" id="demoLabel">Time available</span>
+            <div class="window-keys" id="demoKeys" role="group" aria-labelledby="demoLabel">
+              <button type="button" data-minutes="5" aria-pressed="true">5 min</button>
+              <button type="button" data-minutes="15" aria-pressed="false">15 min</button>
+              <button type="button" data-minutes="30" aria-pressed="false">30 min</button>
+            </div>
+          </div>
+          <div class="demo-pick" aria-live="polite"><span class="plate-label">Sample plan</span><strong id="demoTask">Read the essay prompt</strong></div>
+          <a class="use-window" id="demoLaunch" href="/app/?window=5">Use 5 minutes in my workspace</a>
+        </div>
       </div>
     </section>
-
-    <!-- HOW -->
-    <section class="sec" id="how" aria-labelledby="howTitle">
-      <div class="wrap">
-        <div class="sec-head"><p class="eyebrow">How it works</p><h2 id="howTitle">From "I can't face it" to "I started" in a minute.</h2></div>
-        <ol class="how">
-          <li class="reveal"><div class="mini"><img src="assets/app/mind.jpg" alt="The What's on your mind sheet with a text box and an Organize with AI button." loading="lazy" width="390" height="844" /></div>
-            <span class="num">1</span><h3>Say what feels heavy</h3><p>In your own words, or drop in a screenshot of the assignment. No setup, no categories.</p></li>
-          <li class="reveal"><div class="mini"><img src="assets/app/planner.jpg" alt="The Planner with today's tasks and a current task panel with a Start button." loading="lazy" width="390" height="844" /></div>
-            <span class="num">2</span><h3>Get one tiny step</h3><p>AI pulls out your tasks and picks a first step. Make it smaller or try another until it feels doable.</p></li>
-          <li class="reveal"><div class="mini"><img src="assets/app/focus.jpg" alt="A calm focus timer counting down from five minutes with the current step below it." loading="lazy" width="390" height="844" /></div>
-            <span class="num">3</span><h3>Start for five minutes</h3><p>A quiet timer and one step on screen. Stop early if you need to. You started. That counts.</p></li>
-        </ol>
-        <div class="center"><a class="btn btn-primary" href="/app/">Try it in the app demo</a></div>
+    <section class="sec how-section" id="how" aria-labelledby="howTitle">
+      <div class="wrap how-layout">
+        <div><p class="eyebrow">Brain dump</p><h2 id="howTitle">Too much on<br/>your mind?</h2></div>
+        <div><p class="lead">Start with the messy version. Lumio can turn it into a plan you can edit, then help you through the first step.</p>
+          <form class="ask" id="askForm" action="/app/" method="get">
+            <label for="askInput">What would you like to start?</label>
+            <div class="ask-row"><input id="askInput" maxlength="300" autocomplete="off" placeholder="I keep putting off my essay…" required />
+              <button type="submit" class="btn btn-soft">Open draft</button></div>
+            <p class="fine" id="draftFallback" role="status" hidden>Your browser couldn’t carry this draft over. Copy it, then <a href="/app/#capture">open Brain Dump</a> to paste it.</p>
+          </form>
+        </div>
       </div>
     </section>
 
@@ -118,26 +105,12 @@
         <div class="reveal">
           <p class="eyebrow">Your town</p>
           <h2 id="townTitle">Every start builds something.</h2>
-          <p class="lead">Each focus session grows your own little town: a cottage, a café, a library, a park. It never shrinks. Miss a week and it simply waits for you.</p>
+          <p class="lead">Your recorded focus minutes unlock buildings, from a cottage to a library. Come back after a week away and your town will be waiting.</p>
           <ul class="checks">
             <li>No streaks to lose and no scores</li>
-            <li>Rewards for starting, not for screen time</li>
-            <li>Coming next: your own island to upgrade, and a bridge to your buddy's</li>
+            <li>Progress comes from recorded focus time</li>
           </ul>
         </div>
-      </div>
-    </section>
-
-    <!-- BELIEFS -->
-    <section class="sec alt" aria-labelledby="whyTitle">
-      <div class="wrap">
-        <div class="sec-head"><p class="eyebrow">What we believe</p><h2 id="whyTitle">Kind by design.</h2></div>
-        <ul class="beliefs">
-          <li class="reveal"><b>Starting matters more than finishing.</b><span>We count beginnings, not perfection.</span></li>
-          <li class="reveal"><b>No streaks to lose.</b><span>Miss a day? Nothing breaks. Come back whenever.</span></li>
-          <li class="reveal"><b>Nothing moves without you.</b><span>AI suggests, you decide. Every change has Undo.</span></li>
-          <li class="reveal"><b>Solo works perfectly too.</b><span>A buddy makes it nicer. It's never required.</span></li>
-        </ul>
       </div>
     </section>
 
@@ -149,11 +122,11 @@
           <div class="price reveal">
             <h3>Free</h3><p class="amt">$0</p>
             <ul class="checks"><li>Unlimited tasks and five-minute starts</li><li>One buddy, private by default</li><li>Your town grows with every start</li><li>5 AI actions a day with a free account</li></ul>
-            <a class="btn btn-ghost wide" href="/app/">Open App Demo</a>
+            <a class="btn btn-ghost wide" href="/app/">Open Lumio</a>
           </div>
           <div class="price plus reveal">
             <h3>Lumio Plus</h3><p class="amt">$6.99 <small>/ month</small></p>
-            <p class="promise">Never get stuck on a step again.</p>
+            <p class="promise">More room for AI planning and step-by-step help.</p>
             <ul class="checks"><li>Make it smaller or try another step, as often as you need (100 AI actions a day)</li><li>Plan a whole day from one brain dump or a screenshot</li><li>Everything in Free</li><li>Cancel anytime</li></ul>
             <a class="btn btn-primary wide" href="/app/#account">Get Lumio Plus</a>
           </div>
@@ -163,19 +136,6 @@
           <p><b>Secure checkout by Stripe.</b> Payment happens on Stripe's own page; we never see your card. Want to look? The demo account can open the real checkout (test mode, card 4242 4242 4242 4242).</p>
           <a class="btn btn-soft" href="/app/?demo=1#account">See the checkout</a>
         </div>
-      </div>
-    </section>
-
-    <!-- STORIES (labeled samples until real beta quotes) -->
-    <section class="sec alt" aria-labelledby="storyTitle">
-      <div class="wrap">
-        <div class="sec-head"><p class="eyebrow">Student stories</p><h2 id="storyTitle">Small starts, real momentum.</h2></div>
-        <div class="stories">
-          <figure class="reveal"><blockquote>"I'd been avoiding my lab report for three days. Lumio said: open the doc and type the title. Forty minutes later the methods section was done."</blockquote><figcaption><span class="av">P</span><span><b>Priya</b>Junior · Biology</span></figcaption></figure>
-          <figure class="reveal"><blockquote>"My roommate is my buddy. Seeing that he saw me show up at 11pm is weirdly the thing that keeps me going. He never sees what I'm doing."</blockquote><figcaption><span class="av b2">M</span><span><b>Marcus</b>Sophomore · Computer Science</span></figcaption></figure>
-          <figure class="reveal"><blockquote>"Every planner made me feel worse when I fell behind. Here nothing breaks if I miss a day. I just pick one thing and start again."</blockquote><figcaption><span class="av b3">A</span><span><b>Aisha</b>Senior · Psychology</span></figcaption></figure>
-        </div>
-        <p class="fine center">Sample stories written to show how Lumio is meant to be used. Real quotes from beta testers will replace them.</p>
       </div>
     </section>
 
@@ -198,7 +158,7 @@
       <div class="wrap narrow center">
         <h2>What's one thing you want to start?</h2>
         <p class="lead">You don't have to finish everything. Just take the first step.</p>
-        <a class="btn btn-glow btn-xl" href="/app/">Open App Demo</a>
+        <a class="btn btn-glow btn-xl" href="/app/">Open Lumio</a>
       </div>
     </section>
   </main>
@@ -211,7 +171,7 @@
   </footer>
 
   <div class="sticky-cta" id="stickyCta" hidden>
-    <a class="btn btn-glow wide" href="/app/">Open App Demo</a>
+    <a class="btn btn-glow wide" href="/app/">Open Lumio</a>
   </div>
   <script src="app/district.js" defer></script>
 </body>

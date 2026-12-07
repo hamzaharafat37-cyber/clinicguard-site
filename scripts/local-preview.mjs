@@ -7,14 +7,14 @@ import { PGlite } from '@electric-sql/pglite';
 
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
-const port = 8766;
+const port = Number(process.env.PORT || 8766);
 const db = new PGlite();
 global.__cgTestSql = { query: async (sql, params) => (await db.query(sql, params)).rows };
 const routes = new Set(['auth', 'checkout', 'circles', 'event', 'plan', 'step', 'stripe-webhook', 'tasks', 'together']);
-const pages = new Set(['/index.html', '/privacy.html', '/styles.css', '/app.js', '/when.js', '/planning.js', '/sw.js', '/manifest.webmanifest']);
+const pages = new Set(['/index.html', '/privacy.html', '/home.css', '/home.js', '/when.js', '/planning.js', '/sw.js', '/manifest.webmanifest']);
 const types = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.jpg': 'image/jpeg',
 };
 
 const server = createServer(async (req, res) => {
@@ -42,10 +42,13 @@ const server = createServer(async (req, res) => {
       await require('../api/' + route)(req, res);
       return;
     }
-    const page = pathname === '/' ? '/index.html' : pathname === '/legacy/' ? '/legacy/index.html' : pathname;
+    if (['/app', '/demo', '/legacy'].includes(pathname)) {
+      res.writeHead(308, { Location: pathname + '/' + url.search }); res.end(); return;
+    }
+    const page = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
     const file = resolve(root, '.' + page);
     if (!['GET', 'HEAD'].includes(req.method) || !file.startsWith(resolve(root) + sep) ||
-        (!pages.has(page) && !/^\/(assets|icons|legacy)\/[\w./-]+$/.test(page))) {
+        (!pages.has(page) && !/^\/(app|demo|assets|icons|legacy)\/[\w./-]+$/.test(page))) {
       res.statusCode = 404;
       res.end('Not found');
       return;
