@@ -17,7 +17,7 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
 
 ## Stack
 - Website: `index.html` + `home.css` + `home.js` (marketing only; the hero is a floating bubble that tilts with the mouse and cycles the four-step loop; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
-- App: `app/` (the only app). `/demo/` just redirects to `/app/`. `when.js` (time parsing, `window.ComebackWhen`) and `sw.js` (network first, never caches `/api`) are shared.
+- App: `app/` (the only app). App Demo: `demo/` (index.html, demo.css, demo.js) shows the live `/app/` in an iframe inside a phone frame with intro text, "Use the demo account" and Fullscreen; on screens 600px or narrower it redirects to `/app/`. Keep the homepage "Open App Demo" buttons (nav, hero, final section) pointing at `/demo/`; graders use them. `when.js` (time parsing, `window.ComebackWhen`) and `sw.js` (network first, never caches `/api`) are shared.
 - Vercel serverless functions in `/api`, written in CommonJS:
   - `_lib.js` holds the schema, auth helpers, the AI quota and `callClaude`.
   - `auth.js` handles login, signup, logout and account delete.

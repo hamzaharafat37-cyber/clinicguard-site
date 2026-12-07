@@ -1,6 +1,73 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Lumio</title>
-<meta name="robots" content="noindex">
-<script>location.replace('/app/' + location.search + location.hash);</script>
-<meta http-equiv="refresh" content="0; url=/app/">
-</head><body><p><a href="/app/">Open the Lumio app</a></p></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lumio App Demo</title>
+  <meta name="description" content="Try the Lumio app in a phone right in your browser: find your focus window, start five calm minutes, and make progress with a friend." />
+  <meta name="theme-color" content="#F4F5F0" />
+  <script>
+    // On a real phone the demo is just the app, full screen.
+    if (matchMedia('(max-width:600px)').matches) location.replace('/app/' + location.search + location.hash);
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231E5B4F'/%3E%3Cpath d='M16 5.5c.6 5.6 3.4 8.4 9 9-5.6.6-8.4 3.4-9 9-.6-5.6-3.4-8.4-9-9 5.6-.6 8.4-3.4 9-9Z' fill='%23FFC548'/%3E%3C/svg%3E" />
+  <link rel="preload" href="/app/fonts/pjs-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="demo.css" />
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Lumio home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z"/></svg><span>Lumio</span>
+    </a>
+    <span class="pill">App Demo</span>
+    <span class="spacer"></span>
+    <a class="tool" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>Back to website</a>
+    <a class="tool" href="/app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>Open full size</a>
+    <button class="tool" type="button" id="fullBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg><span>Fullscreen</span></button>
+  </header>
+
+  <main class="stage">
+    <section class="intro" aria-labelledby="demoTitle">
+      <h1 id="demoTitle">Lumio App Demo</h1>
+      <p class="sub">Mobile-first <span aria-hidden="true">•</span> coming soon</p>
+      <p class="lead">This is the real Lumio app running inside the phone. Tap around: everything works.</p>
+      <ol class="tips">
+        <li><b>Pick your focus window.</b> 5, 15 or 30 minutes, and Lumio suggests one thing to start.</li>
+        <li><b>Start a calm focus.</b> One small step on screen. Stop early whenever you need to.</li>
+        <li><b>Grow together.</b> Invite a buddy and watch your town grow.</li>
+      </ol>
+      <div class="intro-cta">
+        <button type="button" class="btn btn-glow" id="demoLogin">Use the demo account</button>
+        <button type="button" class="btn btn-ghost" id="restart">Restart demo</button>
+      </div>
+      <p class="fine">Demo login: <b>demo@demo.com</b> · <b>password123!</b> (full access, AI included)</p>
+      <p class="note">The Lumio mobile app isn't in the App Store or Google Play yet. Friends shown before you connect your own are labeled as demo data.</p>
+    </section>
+
+    <div class="device-wrap" id="deviceWrap">
+      <div class="device">
+        <div class="screen">
+          <div class="statusbar" aria-hidden="true">
+            <span id="sbTime">9:41</span>
+            <span class="island"></span>
+            <span class="sb-icons"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
+          </div>
+          <div class="loading" id="loading" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z"/></svg></div>
+          <iframe id="appFrame" title="Lumio app" src="/app/" loading="eager"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <aside class="onehand" aria-labelledby="ohTitle">
+      <h2 id="ohTitle">Built for one-handed use</h2>
+      <p>Every key action (focus, plan, collaborate, track progress) sits within easy thumb reach.</p>
+      <ul>
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V14M10 20V9M15 20v-7M20 20V5"/></svg></span>Thumb-friendly navigation</li>
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8.5 4.5L12 13 3.5 8.5z"/><path d="m3.5 12.5 8.5 4.5 8.5-4.5"/></svg></span>Key actions in the bottom half</li>
+        <li><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16"/></svg></span>Bottom sheets, not pop-ups</li>
+      </ul>
+    </aside>
+  </main>
+</body>
+</html>

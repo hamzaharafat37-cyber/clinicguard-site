@@ -239,3 +239,8 @@ body { background:#f7f6ef; }
   .demo-pick { margin-top:10px; }
   .nav-right .btn { display:inline-flex; }
 }
+
+/* App Demo buttons */
+.final-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.nav-demo svg{width:18px;height:18px}
+@media (max-width:640px){.nav-demo{display:none}}
