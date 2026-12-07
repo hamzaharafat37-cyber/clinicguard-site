@@ -104,8 +104,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 .see li{position:relative;padding-left:22px;margin-top:6px;font-size:15px;color:var(--ink-2)}
 .see.yes li::before{content:"✓";position:absolute;left:0;color:var(--success);font-weight:800}
 .see.no li::before{content:"×";position:absolute;left:2px;color:var(--muted);font-weight:800}
-.town-art{width:100%;max-width:480px;aspect-ratio:4/3;justify-self:center}
-.town-art svg{width:100%;height:100%;overflow:visible}
+.town-play{width:100%;max-width:520px;justify-self:center}
+.town-art{width:100%;aspect-ratio:5/4;border-radius:28px;background:radial-gradient(120% 100% at 50% 0%,#FFFFFF 0%,#E7F0EA 70%);border:1px solid var(--border);box-shadow:0 30px 60px -40px rgba(21,36,31,.45)}
+.town-sim{margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--surface);border:1px solid var(--border)}
+.town-sim label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;color:var(--ink-2)}
+.town-sim label b{font-variant-numeric:tabular-nums;color:var(--primary)}
+.town-sim p{margin-top:4px;font-size:13.5px;color:var(--muted);font-weight:600}
+.town-sim input[type=range]{width:100%;margin:10px 0 2px;accent-color:var(--primary);height:28px;cursor:pointer}
+.town-play .fine{margin-top:10px}
 .checks{margin-top:22px;display:grid;gap:10px}
 .checks li{position:relative;padding-left:30px;color:var(--ink-2)}
 .checks li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:50%;background:var(--primary-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%231E5B4F' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}

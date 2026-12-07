@@ -9,6 +9,7 @@
   const KEY = 'lumio:demo:v1';
   const DEMO = { email: 'demo@demo.com', password: 'password123!' };
   const MIN = 60000;
+  let smallTown = null, bigTown = null, rewardTown = null; // 3D towns (app/town3d.js)
   const app = $('#app');
 
   /* ---------------- dates ---------------- */
@@ -580,8 +581,10 @@
     const mins = Math.max(1, Math.round(ms / MIN)), lvAfter = level();
     $('#fRun').hidden = true; $('#fCtrls').hidden = true; $('#fDoneView').hidden = false; $('#fDoneCtrls').hidden = false;
     $('#fDoneSub').textContent = reason === 'time' ? `You focused for ${mins} min. Keep the momentum or stop here.` : `You showed up for ${mins} min.`;
-    $('#fReward').textContent = lvAfter > lvBefore ? `New in your town: ${LumioDistrict.UNLOCKS[lvAfter - 1]}` : `+${mins} focus min for your town`;
-    $('#fRewardArt').innerHTML = LumioDistrict.svg(lvAfter);
+    $('#fReward').textContent = lvAfter > lvBefore ? `New in your town: ${LumioTown.UNLOCKS[lvAfter - 1]}` : `+${mins} focus min for your town`;
+    if (rewardTown) rewardTown.destroy();
+    rewardTown = LumioTown.mount($('#fRewardArt'), { level: lvBefore, interactive: false, compact: true, showLocked: lvAfter > lvBefore, night: 'auto' });
+    if (lvAfter > lvBefore) setTimeout(() => rewardTown && rewardTown.setLevel(lvAfter, { animate: true }), 450);
     const b = buddy(); const canRelay = b && b.acceptsNudges && !b.nudgeAvailableAt;
     $('#fRelay').hidden = !canRelay; if (b) $('#fRelayName').textContent = b.name;
     $('#fMore').dataset.task = f.taskId || ''; haptic([20, 40, 20]);
@@ -672,7 +675,8 @@
     $('#chCount').textContent = `${days} / 3 days`; $('#chFill').style.width = (days / 3 * 100) + '%';
     $('#chSub').textContent = b ? `Start a focus each day for 3 days, side by side with ${b.name}.` : 'Hit a focus session each day for 3 days. Better with a friend.';
     const lv = level(); $('#dLevel').textContent = `Lv. ${lv}`; $('#dWeek').textContent = `+${weekMin()} focus min this week`;
-    const art = LumioDistrict.svg(lv); if ($('#districtArt').dataset.lv !== String(lv)) { $('#districtArt').innerHTML = art; $('#districtArt').dataset.lv = lv; }
+    if (!smallTown) smallTown = LumioTown.mount($('#districtArt'), { level: lv, interactive: false, compact: true, showLocked: false, night: 'auto' });
+    else if (smallTown.level !== lv) smallTown.setLevel(lv, { animate: lv > smallTown.level });
     $('#achieveRow').innerHTML = achievements().slice(0, 3).map(achHTML).join('');
   }
   const inviteTile = (only) => `<li${only ? ' style="flex:0 0 72px"' : ''}><button type="button" class="av-btn" data-friend="invite"><span class="av invite"><svg class="ic"><use href="#i-plus"/></svg></span><span>Invite</span></button></li>`;
@@ -763,9 +767,10 @@
     $('#insightText').textContent = insight();
     const lv = level(), tm = totalMin(), nx = nextLv(tm), prev = LV[lv - 1];
     $('#dbLevel').textContent = `Lv. ${lv}`;
-    if ($('#districtArtBig').dataset.lv !== String(lv)) { $('#districtArtBig').innerHTML = LumioDistrict.svg(lv); $('#districtArtBig').dataset.lv = lv; }
+    if (!bigTown) bigTown = LumioTown.mount($('#districtArtBig'), { level: lv, interactive: true, night: 'auto' });
+    else if (bigTown.level !== lv) bigTown.setLevel(lv, { animate: lv > bigTown.level });
     $('#dbFill').style.width = nx ? ((tm - prev) / (nx - prev) * 100) + '%' : '100%';
-    $('#dbNext').textContent = nx ? `${nx - tm} focus minutes until Lv. ${lv + 1}: ${LumioDistrict.UNLOCKS[lv]}.` : 'Your town is complete. Beautiful.';
+    $('#dbNext').textContent = nx ? `${nx - tm} focus minutes until Lv. ${lv + 1}: ${LumioTown.UNLOCKS[lv]}.` : 'Your town is complete. Beautiful.';
     $('#achieveAll').innerHTML = achievements().map(achHTML).join('');
   }
   function insight() {

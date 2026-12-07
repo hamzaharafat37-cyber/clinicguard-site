@@ -57,8 +57,22 @@
     }
 
     // Town illustration (same art as the app).
-    const town = document.getElementById('townArt');
-    if (town && window.LumioDistrict) town.innerHTML = window.LumioDistrict.svg(5);
-    else if (town) addEventListener('load', () => { if (window.LumioDistrict) town.innerHTML = window.LumioDistrict.svg(5); });
+    // Interactive 3D town: assembles itself when scrolled into view, then the slider lets visitors play.
+    const townEl = document.getElementById('townArt');
+    if (townEl && window.LumioTown) {
+      const T = window.LumioTown, town = T.mount(townEl, { level: 0, night: false });
+      const slider = document.getElementById('townSlider'), minEl = document.getElementById('townMin'), lvlEl = document.getElementById('townLvl');
+      const label = m => { const lv = T.levelFor(m); minEl.textContent = `${m} min`; lvlEl.textContent = lv ? `Lv. ${lv} · ${T.UNLOCKS[lv - 1]}` : 'Lv. 0 · an empty island'; };
+      let built = false;
+      const assemble = () => {
+        if (built) return; built = true;
+        const target = T.levelFor(Number(slider.value));
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { town.setLevel(target); return; }
+        let lv = 0; const step = () => { lv++; town.setLevel(lv, { animate: true }); if (lv < target) setTimeout(step, 420); }; setTimeout(step, 250);
+      };
+      if ('IntersectionObserver' in window) { const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { assemble(); io.disconnect(); } }, { threshold: .35 }); io.observe(townEl); } else assemble();
+      slider.addEventListener('input', () => { const m = Number(slider.value); label(m); built = true; const lv = T.levelFor(m); if (lv !== town.level) town.setLevel(lv, { animate: lv > town.level }); });
+      label(Number(slider.value));
+    }
   });
 })();

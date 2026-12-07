@@ -103,7 +103,15 @@
     <!-- TOWN -->
     <section class="sec" id="town" aria-labelledby="townTitle">
       <div class="wrap split rev">
-        <div class="town-art reveal" id="townArt" aria-hidden="true"></div>
+        <div class="town-play reveal">
+          <div class="town-art" id="townArt"></div>
+          <div class="town-sim">
+            <label for="townSlider"><span>Try it: focus minutes</span><b id="townMin">300 min</b></label>
+            <input type="range" id="townSlider" min="0" max="1000" step="10" value="300" aria-describedby="townLvl" />
+            <p id="townLvl" aria-live="polite">Lv. 5 · Clock tower</p>
+          </div>
+          <p class="fine">A preview you can play with. In the app, only real focus time builds your town.</p>
+        </div>
         <div class="reveal">
           <p class="eyebrow">Your town</p>
           <h2 id="townTitle">Every start builds something.</h2>
@@ -111,6 +119,7 @@
           <ul class="checks">
             <li>No streaks to lose and no scores</li>
             <li>Progress comes from recorded focus time</li>
+            <li>Drag to turn it, tap a building, switch to night</li>
           </ul>
         </div>
       </div>
@@ -178,6 +187,6 @@
   <div class="sticky-cta" id="stickyCta" hidden>
     <a class="btn btn-glow wide" href="/app/">Open Lumio</a>
   </div>
-  <script src="app/district.js" defer></script>
+  <script src="app/town3d.js" defer></script>
 </body>
 </html>

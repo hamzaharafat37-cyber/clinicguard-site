@@ -62,3 +62,5 @@ Password reset, Stripe webhook, push notifications, syncing tasks across devices
 
 ## Naming note
 "Lumio" is also a registered trademark of SMART Technologies (education software), so the name may change again before a public launch.
+
+- Town: `app/town3d.js` (`window.LumioTown`) draws the town as a CSS-3D voxel island, with no libraries. `mount(el, {level, interactive, compact, night, showLocked})` returns `{setLevel(n, {animate}), setNight}`. Interactive mode supports drag and arrow keys to rotate, tapping a building (or Enter) for its card, and a day/night toggle. The next locked building shows as a see-through ghost, and newly unlocked buildings rise from the ground. Levels come from focus minutes (thresholds 0, 30, 90, 180, 300, 480, 720, 1000) and never go down. Used on the homepage (assembles on scroll, plus a "try it" minutes slider labeled as a preview), in Progress (interactive), in Together (small) and on the focus done screen (rise animation). `app/district.js` is the old 2D version, kept only for reference.
