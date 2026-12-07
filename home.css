@@ -250,3 +250,31 @@ body { background:#f7f6ef; }
 .final-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .nav-demo svg{width:18px;height:18px}
 @media (max-width:640px){.nav-demo{display:none}}
+
+/* reviewer note */
+.review{background:var(--ink,#15241F);color:#F4F5F0}
+.review-in{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+.review p{flex:1;margin:0;font-size:14px;line-height:1.45;color:#DCE3DE}
+.review b{color:#FFC548;margin-right:4px}
+.review-go{flex:none;background:#FFC548;color:#15241F;min-height:40px}
+.review-go:hover{background:#FFD36E}
+.review-x{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:transparent;color:#F4F5F0;display:grid;place-items:center;cursor:pointer}
+.review-x:hover{background:#ffffff1a}
+.review-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.review a:focus-visible,.review button:focus-visible{outline:3px solid #FFC548;outline-offset:2px}
+@media (max-width:700px){.review-in{flex-wrap:wrap;gap:8px 10px}.review p{flex:1 1 calc(100% - 54px);font-size:13.5px}.review-x{order:2}.review-go{order:3}}
+/* island demo label */
+.demo-label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:600;color:var(--ink-2,#2B3B35)}
+.demo-tag{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:var(--ink,#15241F);color:#FFC548;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+/* folded plans */
+.sec-head .lead{margin-top:12px}
+.plans>summary{list-style:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);font-weight:700;font-size:15.5px;cursor:pointer;color:var(--ink)}
+.plans>summary::-webkit-details-marker{display:none}
+.plans>summary:hover{border-color:var(--primary)}
+.plans>summary:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.plans>summary svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.plans[open]>summary svg{transform:rotate(180deg)}
+.plans[open]>summary{margin-bottom:24px}
+/* small phones: keep the nav on one line */
+@media (max-width:480px){.nav-login{display:none}.nav-right{gap:8px}.nav-right .btn{white-space:nowrap;padding:0 14px}}
+@media (max-width:400px){.nav-demo svg{display:none}.nav-right{gap:6px}.nav-right .btn{padding:0 12px;font-size:14.5px}}

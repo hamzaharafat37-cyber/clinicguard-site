@@ -8,18 +8,26 @@
   if (map[h]) { location.replace('/app/' + map[h]); return; }
 
   document.addEventListener('DOMContentLoaded', () => {
+    // Reviewer note: dismissible, remembered on this device.
+    const bar = document.getElementById('reviewBar');
+    if (bar) {
+      try { if (localStorage.getItem('lumio:review-hidden') === '1') bar.hidden = true; } catch { /* storage blocked */ }
+      document.getElementById('reviewHide').addEventListener('click', () => { bar.hidden = true; try { localStorage.setItem('lumio:review-hidden', '1'); } catch { /* storage blocked */ } document.getElementById('main').focus({ preventScroll: true }); });
+    }
+    // Plans stay folded until asked for; the Pricing link and #pricing / #plans open them.
+    const plans = document.getElementById('plans');
+    const openPlans = () => { if (plans) plans.open = true; };
+    if (/^#(pricing|plans)$/.test(location.hash)) openPlans();
+    document.querySelectorAll('a[href="#pricing"]').forEach(a => a.addEventListener('click', openPlans));
     const form = document.getElementById('askForm');
     form.addEventListener('submit', e => {
       e.preventDefault();
       const text = document.getElementById('askInput').value.trim();
       if (!text) return;
       // A new landing-page draft stays out of URLs, server logs and browser history.
-      try {
-        sessionStorage.setItem('lumio:landing-draft', text);
-        location.assign('/app/#capture');
-      } catch {
-        document.getElementById('draftFallback').hidden = false;
-      }
+      // If storage is blocked, Brain Dump still opens (empty) rather than showing an error.
+      try { sessionStorage.setItem('lumio:landing-draft', text); } catch { /* storage blocked */ }
+      location.assign('/app/#capture');
     });
 
     const day = 'example';
@@ -62,8 +70,8 @@
       const L = window.LumioIsland, SPD = 14;
       const sim = days => { const s = L.fresh(); let n = 0; for (let d = 1; d <= days; d++) { s.sparks += SPD; for (;;) { const o = L.BUILDINGS.map(b => ({ id: b.id, c: L.canUpgrade(s, b.id) })).filter(x => x.c.ok).sort((x, y) => x.c.cost - y.c.cost)[0]; if (!o) break; L.upgrade(s, o.id); n++; } } s.n = n; return s; };
       const slider = document.getElementById('townSlider'), minEl = document.getElementById('townMin'), lvlEl = document.getElementById('townLvl');
-      const label = d => { const s = sim(d); minEl.textContent = `Day ${d}`; lvlEl.textContent = L.complete(s) ? 'Every building complete' : s.n ? `${s.n} upgrade${s.n === 1 ? '' : 's'} so far` : 'A beach hut and a lot of possibility'; return s; };
-      const isle = window.LumioIsland3D.mount(townEl, { state: sim(0), interactive: true, autoRotate: true, night: false, label: 'Preview island', onSelect: id => { const b = L.byId(id), st = L.stageOf(isle.state, id); lvlEl.textContent = `${b.name}: ${L.stageName(id, st)}${st ? `, stage ${st} of 5` : ''}`; } });
+      const label = d => { const s = sim(d); minEl.textContent = `Day ${d}`; lvlEl.textContent = 'Sample progress: ' + (L.complete(s) ? `every building complete by day ${d}` : s.n ? `${s.n} upgrade${s.n === 1 ? '' : 's'} by day ${d}` : 'day 0, just a beach hut'); return s; };
+      const isle = window.LumioIsland3D.mount(townEl, { state: sim(0), interactive: true, autoRotate: true, night: false, label: 'Demo island with simulated progress', onSelect: id => { const b = L.byId(id), st = L.stageOf(isle.state, id); lvlEl.textContent = `Sample progress: ${b.name}, ${L.stageName(id, st).toLowerCase()}${st ? ` (stage ${st} of 5)` : ''}`; } });
       let built = false;
       const assemble = () => {
         if (built) return; built = true;

@@ -21,6 +21,13 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <aside class="review" id="reviewBar" aria-labelledby="reviewTitle">
+    <div class="wrap review-in">
+      <p><b id="reviewTitle">Reviewing Lumio?</b> Please try the 5-minute start, then tell me two things: did you understand what Lumio is for in under 30 seconds? Did you want to come back tomorrow?</p>
+      <a class="btn btn-sm review-go" href="/demo/">Try the 5-minute start</a>
+      <button type="button" class="review-x" id="reviewHide" aria-label="Hide this note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </aside>
 
   <header class="top">
     <nav class="wrap nav" aria-label="Main">
@@ -39,7 +46,7 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- HERO -->
     <section class="hero wrap" aria-labelledby="heroTitle">
       <div class="hero-copy">
@@ -78,7 +85,6 @@
             <label for="askInput">What would you like to start?</label>
             <div class="ask-row"><input id="askInput" maxlength="300" autocomplete="off" placeholder="I keep putting off my essay…" required />
               <button type="submit" class="btn btn-soft">Open draft</button></div>
-            <p class="fine" id="draftFallback" role="status" hidden>Your browser couldn’t carry this draft over. Copy it, then <a href="/app/#capture">open Brain Dump</a> to paste it.</p>
           </form>
         </div>
       </div>
@@ -104,13 +110,14 @@
     <section class="sec" id="town" aria-labelledby="townTitle">
       <div class="wrap split rev">
         <div class="town-play reveal">
+          <p class="demo-label"><span class="demo-tag">Interactive demo</span>Try dragging the island. Numbers here are simulated.</p>
           <div class="town-art" id="townArt"></div>
           <div class="town-sim">
-            <label for="townSlider"><span>Try it: days of showing up</span><b id="townMin">Day 12</b></label>
+            <label for="townSlider"><span>Simulate days of showing up</span><b id="townMin">Day 12</b></label>
             <input type="range" id="townSlider" min="0" max="45" step="1" value="12" aria-describedby="townLvl" />
-            <p id="townLvl" aria-live="polite">16 upgrades so far</p>
+            <p id="townLvl" aria-live="polite">Sample progress: 16 upgrades by day 12</p>
           </div>
-          <p class="fine">A preview you can play with. It assumes about one 20-minute focus and two finished tasks a day. In the app, only real focus earns sparks.</p>
+          <p class="fine">Simulated with about one 20-minute focus and two finished tasks a day. In the app, only your real focus earns sparks.</p>
         </div>
         <div class="reveal">
           <p class="eyebrow">Your island</p>
@@ -128,7 +135,9 @@
     <!-- PRICING -->
     <section class="sec" id="pricing" aria-labelledby="priceTitle">
       <div class="wrap narrow">
-        <div class="sec-head"><p class="eyebrow">Pricing</p><h2 id="priceTitle">Free to start. Plus when you want more help.</h2></div>
+        <div class="sec-head"><p class="eyebrow">Pricing</p><h2 id="priceTitle">Free to use.</h2><p class="lead">Focus, the daily card, your island and a buddy are all free. An optional plan adds more AI help.</p></div>
+        <details class="plans" id="plans">
+        <summary><span>See plans</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
         <div class="prices">
           <div class="price reveal">
             <h3>Free</h3><p class="amt">$0</p>
@@ -147,6 +156,7 @@
           <p><b>Secure checkout by Stripe.</b> Payment happens on Stripe's own page; we never see your card. Want to look? The demo account can open the real checkout (test mode, card 4242 4242 4242 4242).</p>
           <a class="btn btn-soft" href="/app/?demo=1#account">See the checkout</a>
         </div>
+        </details>
       </div>
     </section>
 
