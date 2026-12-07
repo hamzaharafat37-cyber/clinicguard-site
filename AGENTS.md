@@ -16,7 +16,7 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
   - The demo account can still open Stripe Checkout ("See the Stripe checkout" in the app's Account & settings sheet; the homepage links there), so Stripe is visible even though the demo is already paid.
 
 ## Stack
-- Website: `index.html` + `home.css` + `home.js` (marketing only; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
+- Website: `index.html` + `home.css` + `home.js` (marketing only; the hero is a floating bubble that tilts with the mouse and cycles the four-step loop; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
 - App: `app/` (the only app). `/demo/` just redirects to `/app/`. `when.js` (time parsing, `window.ComebackWhen`) and `sw.js` (network first, never caches `/api`) are shared.
 - Vercel serverless functions in `/api`, written in CommonJS:
   - `_lib.js` holds the schema, auth helpers, the AI quota and `callClaude`.

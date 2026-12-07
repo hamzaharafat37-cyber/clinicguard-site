@@ -50,8 +50,8 @@
   }
 
   const WALL = { pink: { t: '#ffd9cf', l: '#ffc6b8', r: '#f4ab9b' }, peach: { t: '#ffe7c9', l: '#ffd7a8', r: '#f2bf86' },
-    lav: { t: '#e6dcff', l: '#d4c6fb', r: '#b9a6f0' }, blue: { t: '#dcecff', l: '#c3dbfb', r: '#a5c3ef' } };
-  const ROOF = { orange: { t: '#ff9f6b', l: '#ef7e4a', r: '#d9683a' }, purple: { t: '#a98bff', l: '#8a6be8', r: '#7454d2' }, teal: { t: '#7fd3c4', l: '#5dbfae', r: '#46a796' } };
+    lav: { t: '#DCEBE3', l: '#C8DFD3', r: '#A9C9B8' }, blue: { t: '#dcecff', l: '#c3dbfb', r: '#a5c3ef' } };
+  const ROOF = { orange: { t: '#ff9f6b', l: '#ef7e4a', r: '#d9683a' }, purple: { t: '#3F7A6C', l: '#2F6457', r: '#245247' }, teal: { t: '#7fd3c4', l: '#5dbfae', r: '#46a796' } };
 
   function svg(level = 1) {
     const L = Math.max(1, Math.min(8, level | 0));
@@ -59,7 +59,7 @@
     const add = (k, m) => items.push([k, m]);
     // island
     let s = '<defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8eb8f"/><stop offset="1" stop-color="#8fd472"/></linearGradient></defs>';
-    s += `<ellipse cx="100" cy="132" rx="78" ry="12" fill="#6b5fb0" opacity=".12"/>`;
+    s += `<ellipse cx="100" cy="132" rx="78" ry="12" fill="#1E5B4F" opacity=".12"/>`;
     s += box(0.2, 0.2, 6.6, 6.6, 0.6, { t: '#c9a07a', l: '#b98a64', r: '#a77a56' }, -2.0);
     s += box(0, 0, 7, 7, 1.4, { t: 'url(#dg)', l: '#f4cfa6', r: '#e3b087' }, -1.4);
     s += poly([P(0, 7, -0.02), P(7, 7, -0.02), P(7, 7, -0.25), P(0, 7, -0.25)], '#7cc65e');

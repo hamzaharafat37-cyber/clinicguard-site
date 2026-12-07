@@ -16,7 +16,7 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
   - The demo account can still open Stripe Checkout ("See the Stripe checkout" in the app's Account & settings sheet; the homepage links there), so Stripe is visible even though the demo is already paid.
 
 ## Stack
-- Website: `index.html` + `home.css` + `home.js` (marketing only; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
+- Website: `index.html` + `home.css` + `home.js` (marketing only; the hero is a floating bubble that tilts with the mouse and cycles the four-step loop; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
 - App: `app/` (the only app). `/demo/` just redirects to `/app/`. `when.js` (time parsing, `window.ComebackWhen`) and `sw.js` (network first, never caches `/api`) are shared.
 - Vercel serverless functions in `/api`, written in CommonJS:
   - `_lib.js` holds the schema, auth helpers, the AI quota and `callClaude`.
@@ -59,7 +59,7 @@ Stripe needs only the secret key. The publishable key isn't used, because checko
 ## The app (/app/)
 - Tabs: Today, Planner, Together, Progress, plus a full-screen Focus. On desktop it shows inside a phone frame; at 600px wide or less it fills the screen.
 - Files: `app/index.html` (markup + icon sprite), `app/app.css` (tokens), `app/app.js` (all logic), `app/district.js` (isometric town SVG), `app/art/*.svg`, `app/fonts/` (self-hosted Plus Jakarta Sans, OFL).
-- Palette "Warm Lavender & Cream": cream `#FAF7F2` background, violet `#6B5B95` for buttons and active states, peach `#E8A87C` only for reward moments, lime `#C5F53D` only for the main Start actions. No red for missed things. Flat surfaces, no decorative gradients.
+- Palette "Pine & Glow" (chosen to look nothing like Tiimo's lavender): sage paper `#F4F5F0`, ink `#15241F`, pine `#1E5B4F` for buttons and active states, sunglow `#FFC548` only for Start actions, the homepage "Open App Demo" and reward moments, coral `#E9785A` for warm social touches (icons and tints only, never text). No purple, no red for missed things, flat surfaces.
 - Data: tasks and focus history live on the device in `localStorage` under `lumio:demo:v1`. Old data from `comeback:v1` is imported once. Accounts, AI and the buddy use the real APIs.
 - Website handoffs: `/app/?q=<text>` runs the AI on that text, `/app/?demo=1` logs into the demo account, `/app/#account` opens the account sheet, and `/app/#/join/<token>` opens an invite.
 - Honesty: sample tasks and demo friends (Maya, Leo, Jin) are labeled. Progress, town level and achievements come only from real sessions.

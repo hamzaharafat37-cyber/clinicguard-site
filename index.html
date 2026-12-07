@@ -7,8 +7,8 @@
   <meta name="description" content="Lumio turns what feels heavy into one small first step, gives you five calm minutes to start, and lets a friend see you show up." />
   <meta property="og:title" content="Lumio · Life is a lot. Make it lighter." />
   <meta property="og:description" content="One small first step, five calm minutes, and a friend who sees you show up." />
-  <meta name="theme-color" content="#FAF7F2" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236B5B95'/%3E%3Cpath d='M16 5.5c.6 5.6 3.4 8.4 9 9-5.6.6-8.4 3.4-9 9-.6-5.6-3.4-8.4-9-9 5.6-.6 8.4-3.4 9-9Z' fill='%23fff'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#F4F5F0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231E5B4F'/%3E%3Cpath d='M16 5.5c.6 5.6 3.4 8.4 9 9-5.6.6-8.4 3.4-9 9-.6-5.6-3.4-8.4-9-9 5.6-.6 8.4-3.4 9-9Z' fill='%23FFC548'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="preload" href="app/fonts/pjs-800.woff2" as="font" type="font/woff2" crossorigin />
@@ -43,7 +43,7 @@
         <h1 id="heroTitle">Life is a lot.<br /><span>Make it lighter.</span></h1>
         <p class="lead">Lumio turns what feels heavy into one small first step, gives you five calm minutes to start, and lets a friend see you show up.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-xl" href="/app/" id="heroOpen">Open App Demo
+          <a class="btn btn-glow btn-xl" href="/app/" id="heroOpen">Open App Demo
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
           <a class="btn btn-ghost btn-xl" href="/app/?demo=1">Try the demo account</a>
         </div>
@@ -57,10 +57,25 @@
           </div>
         </form>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="phone"><img src="assets/app/today.jpg" alt="" width="390" height="844" fetchpriority="high" /></div>
-        <div class="float f1"><small>Your first step</small><b>Open the essay prompt and read the first question.</b></div>
-        <div class="float f2"><i></i>You started. That counts.</div>
+      <div class="orb-stage" id="orbStage" aria-hidden="true">
+        <div class="halo"></div>
+        <i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i>
+        <div class="orb-float">
+          <div class="orb" id="orb">
+            <div class="orb-ring"></div>
+            <div class="orb-shine"></div>
+            <div class="orb-slides">
+              <div class="slide on"><small>What feels heavy?</small><b>"Essay due Friday. Haven't started."</b></div>
+              <div class="slide"><small>Your first step</small><b>Open the prompt and read the first question.</b></div>
+              <div class="slide"><small>Focusing</small><b class="clock">4:58</b><span>just five minutes</span></div>
+              <div class="slide"><small>Done</small><b>You started.<br/>That counts.</b></div>
+            </div>
+            <div class="orb-dots"><i class="on"></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="chip c1" style="--d:38;--r:6"><i class="dot g"></i>Maya saw you show up</div>
+        <div class="chip c2" style="--d:-30;--r:-8"><i class="dot y"></i>+5 min · your town grew</div>
+        <div class="chip c3" style="--d:24;--r:4"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/></svg>Your buddy never sees your tasks</div>
       </div>
     </section>
 
@@ -92,7 +107,7 @@
             <div class="see no"><h3>Your buddy never sees</h3><ul><li>What your task is</li><li>Your steps or notes</li><li>Anything you type to the AI</li></ul></div>
           </div>
         </div>
-        <div class="phone small reveal" aria-hidden="true"><img src="assets/app/together.jpg" alt="" loading="lazy" width="390" height="844" /></div>
+        <div class="phone small crop reveal" aria-hidden="true"><img src="assets/app/together.jpg" alt="" loading="lazy" width="390" height="844" /></div>
       </div>
     </section>
 
@@ -183,7 +198,7 @@
       <div class="wrap narrow center">
         <h2>What's one thing you want to start?</h2>
         <p class="lead">You don't have to finish everything. Just take the first step.</p>
-        <a class="btn btn-primary btn-xl" href="/app/">Open App Demo</a>
+        <a class="btn btn-glow btn-xl" href="/app/">Open App Demo</a>
       </div>
     </section>
   </main>
@@ -196,7 +211,7 @@
   </footer>
 
   <div class="sticky-cta" id="stickyCta" hidden>
-    <a class="btn btn-primary wide" href="/app/">Open App Demo</a>
+    <a class="btn btn-glow wide" href="/app/">Open App Demo</a>
   </div>
   <script src="app/district.js" defer></script>
 </body>

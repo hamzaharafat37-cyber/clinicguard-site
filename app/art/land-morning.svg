@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" preserveAspectRatio="xMaxYMid slice">
 <defs>
-<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efe6ff" stop-opacity="0"/><stop offset=".45" stop-color="#f6dcf0"/><stop offset="1" stop-color="#ffe2cf"/></linearGradient>
-<radialGradient id="sun" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fff6c9"/><stop offset=".7" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb36b"/></radialGradient>
-<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
-<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a6f5"/><stop offset="1" stop-color="#d8ccfb"/></linearGradient>
-<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9f8cf0"/><stop offset="1" stop-color="#c7b8f8"/></linearGradient>
-<linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9b9f7"/><stop offset="1" stop-color="#e7dcfd"/></linearGradient>
+<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3ec" stop-opacity="0"/><stop offset=".45" stop-color="#f4f1df"/><stop offset="1" stop-color="#fff1d6"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#fffbe6"/><stop offset=".7" stop-color="#ffd86b"/><stop offset="1" stop-color="#ffb84a"/></radialGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe09a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe09a" stop-opacity="0"/></radialGradient>
+<linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbf9f"/><stop offset="1" stop-color="#c8e0cf"/></linearGradient>
+<linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9c84"/><stop offset="1" stop-color="#a9cdb8"/></linearGradient>
+<linearGradient id="m3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c9c0"/><stop offset="1" stop-color="#dbe9e4"/></linearGradient>
 <linearGradient id="fadeL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".38" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
 <linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <mask id="mk"><rect width="400" height="220" fill="url(#fadeL)"/></mask>
