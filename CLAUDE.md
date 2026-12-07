@@ -1,10 +1,10 @@
 # Lumio
 
 Lumio helps students start tasks they've been avoiding. It gives an AI first step, then a five-minute focus session, plus an optional trusted buddy who sees *that* you started but never *what* you're working on.
-Penn State student startup and class project. Earlier names: ClinicGuard Personal, then Comeback, then Lumio, briefly Stepify, now Lumio again.
+Penn State student startup and class project.
 
-- Live site: https://clinicguard-site.vercel.app (deployed by Vercel on every push to `main`)
-- Repo: github.com/hamzaharafat37-cyber/clinicguard-site
+- Live site: https://lumio-focus.vercel.app (Vercel project `lumio`, deployed on every push to `main`)
+- Repo: github.com/hamzaharafat37-cyber/lumio
 
 ## Class requirements (never break these)
 - A homepage, real login backed by Neon, a working AI feature, and Stripe Checkout.
@@ -52,7 +52,6 @@ Stripe needs only the secret key. The publishable key isn't used, because checko
 - Don't change production data or the live database without asking Hamzah first.
 - Never present mocked behavior as working backend functionality.
 - Keep the internal storage keys `comeback:v1`, `comeback:theme` and `comeback:join`, and the global `window.ComebackWhen`. Renaming them would wipe users' saved data.
-- `legacy/` and `msp*` hold the old ClinicGuard site and are kept for reference.
 - Design: calm-modern, one-finger friendly on mobile (bottom tabs, 44px+ tap targets, key actions in the bottom half) and good with a mouse. Light only for now; dark mode is a later step.
 - Hamzah prefers short, direct, step-by-step explanations.
 

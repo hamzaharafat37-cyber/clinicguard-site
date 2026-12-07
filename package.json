@@ -1,7 +1,7 @@
 {
-  "name": "clinicguard-site",
+  "name": "lumio",
   "private": true,
-  "description": "ClinicGuard Personal: private daily planner + security guard",
+  "description": "Lumio: start the thing you keep putting off, with a five-minute focus and an optional buddy",
   "engines": {
     "node": ">=18"
   },

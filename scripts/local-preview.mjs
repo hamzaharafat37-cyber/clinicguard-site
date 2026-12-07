@@ -42,13 +42,13 @@ const server = createServer(async (req, res) => {
       await require('../api/' + route)(req, res);
       return;
     }
-    if (['/app', '/demo', '/legacy'].includes(pathname)) {
+    if (['/app', '/demo'].includes(pathname)) {
       res.writeHead(308, { Location: pathname + '/' + url.search }); res.end(); return;
     }
     const page = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
     const file = resolve(root, '.' + page);
     if (!['GET', 'HEAD'].includes(req.method) || !file.startsWith(resolve(root) + sep) ||
-        (!pages.has(page) && !/^\/(app|demo|assets|icons|legacy)\/[\w./-]+$/.test(page))) {
+        (!pages.has(page) && !/^\/(app|demo|assets|icons)\/[\w./-]+$/.test(page))) {
       res.statusCode = 404;
       res.end('Not found');
       return;

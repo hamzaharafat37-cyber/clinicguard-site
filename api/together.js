@@ -1,4 +1,4 @@
-// Comeback Together: one trusted buddy who can see THAT you started (never WHAT).
+// Lumio Together: one trusted buddy who can see THAT you started (never WHAT).
 //   GET  /api/together?action=status            -> your prefs, your buddy's shared status, pending invite, inbox
 //   GET  /api/together?action=preview&token=... -> inviter's first name only (for the invite page)
 //   POST /api/together?action=invite             -> creates a private link (token shown once, only its hash is stored)
@@ -77,7 +77,7 @@ module.exports = async function handler(req, res) {
 
     /* ---------- everything else needs an account ---------- */
     const me = await L.currentUser(req);
-    if (!me) return res.status(401).json({ error: 'Log in to use Comeback Together.', needLogin: true });
+    if (!me) return res.status(401).json({ error: 'Log in to use Lumio Together.', needLogin: true });
 
     if (me.email === L.DEMO_EMAIL) {
       if (action !== 'status') return res.status(403).json({ error: 'Use your own account to connect with a buddy.' });

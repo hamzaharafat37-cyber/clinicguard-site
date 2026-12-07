@@ -7,7 +7,7 @@ const L = require('./_lib');
 const MAX_INPUT = 2000;
 const LIMIT_PER_HOUR = 15; // best-effort per server instance, protects your API bill
 
-const SYSTEM = `You are the planning assistant inside ClinicGuard Personal (now Comeback Labs), a private daily planner for college students and young adults.
+const SYSTEM = `You are the planning assistant inside Lumio, a private daily planner for college students and young adults.
 The user gives you a messy brain-dump of everything on their mind, how much time they have today, and their energy level.
 Build a realistic plan for TODAY only:
 - Pick what matters most today; leave the rest out and mention it briefly in "tip".
