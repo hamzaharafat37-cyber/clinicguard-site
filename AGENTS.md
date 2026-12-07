@@ -11,12 +11,13 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
 - A demo account, `demo@demo.com` / `password123!`, with full paid access. `ensureSchema()` seeds it with plan `personal`.
 - Graders must be able to get in easily:
   - The login screen opens on "Log in", not sign-up.
-  - "Try the full demo" buttons (`data-demo`) log straight into the demo account.
+  - "Try the demo account" on the homepage (`/app/?demo=1`) and "Use the demo account" in the app log straight into the demo account.
   - Signing up with an existing email and the correct password just logs you in.
-  - The demo account can still open Stripe Checkout (the "Open Stripe checkout" box on the account page), so Stripe is visible even though the demo is already paid.
+  - The demo account can still open Stripe Checkout ("See the Stripe checkout" in the app's Account & settings sheet; the homepage links there), so Stripe is visible even though the demo is already paid.
 
 ## Stack
-- A static frontend: `index.html`, `styles.css`, `app.js` (hash router), `when.js` (time parsing, exposed as `window.ComebackWhen`), `sw.js` (network first, never caches `/api`).
+- Website: `index.html` + `home.css` + `home.js` (marketing only; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
+- App: `app/` (the only app). `/demo/` just redirects to `/app/`. `when.js` (time parsing, `window.ComebackWhen`) and `sw.js` (network first, never caches `/api`) are shared.
 - Vercel serverless functions in `/api`, written in CommonJS:
   - `_lib.js` holds the schema, auth helpers, the AI quota and `callClaude`.
   - `auth.js` handles login, signup, logout and account delete.
@@ -50,8 +51,11 @@ Stripe needs only the secret key. The publishable key isn't used, because checko
 - Never present mocked behavior as working backend functionality.
 - Keep the internal storage keys `comeback:v1`, `comeback:theme` and `comeback:join`, and the global `window.ComebackWhen`. Renaming them would wipe users' saved data.
 - `legacy/` and `msp*` hold the old ClinicGuard site and are kept for reference.
-- Design: one-finger friendly on mobile (bottom tabs, big tap targets) and works well with a mouse. Dark mode uses `[data-theme]`.
+- Design: calm-modern, one-finger friendly on mobile (bottom tabs, 44px+ tap targets, key actions in the bottom half) and good with a mouse. Light only for now; dark mode is a later step.
 - Hamzah prefers short, direct, step-by-step explanations.
+
+## Next up
+The island: sparks earned for starting (daily cap), buildings to upgrade, a night sky with a star per start, and a buddy bridge (needs island progress stored on the server).
 
 ## Known gaps (not built yet)
 Password reset, Stripe webhook, push notifications, syncing tasks across devices, a browser extension.

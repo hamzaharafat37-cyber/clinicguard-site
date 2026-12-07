@@ -349,7 +349,13 @@
   /* ---------------- mind sheet (AI) ---------------- */
   let attach = null, mindAbort = 0, planResult = null, firstResult = null;
   chipGroup($('#timeChips'));
-  const mindView = v => ['mindInputArea', 'mindLoading', 'mindResult', 'mindFirst', 'mindLogin'].forEach(id => { $('#' + id).hidden = id !== v; });
+  const mindView = v => {
+    ['mindInputArea', 'mindLoading', 'mindResult', 'mindFirst', 'mindLogin'].forEach(id => { $('#' + id).hidden = id !== v; });
+    const stage = { mindInputArea: 0, mindLoading: 0, mindResult: 1 }[v];
+    $('#mindFlow').hidden = stage === undefined;
+    $$('#mindFlow li').forEach((li, i) => { li.classList.toggle('on', i === stage); li.classList.toggle('done', i < stage); });
+    $('#mindTitle').textContent = v === 'mindFirst' ? 'Your first step' : v === 'mindResult' ? 'Review your list' : v === 'mindLogin' ? 'One quick thing' : "What's on your mind?";
+  };
   function openMind() { mindView('mindInputArea'); $('#mindErr').hidden = true; openSheet('sh-mind'); }
   const stuckRe = /\b(can'?t|cannot|don'?t want to|struggl\w*|procrastinat\w*|stuck|motivat\w*|bring myself|get myself|help me (start|begin|get started)|how do i start|where do i start)\b/i;
   const isList = s => (s.match(/,|;|\n|\band\b|\balso\b|\bthen\b/gi) || []).length >= 2;
@@ -398,17 +404,19 @@
   });
   function renderPlanResult() {
     const p = planResult; $('#resSummary').textContent = p.summary || 'Here is a plan for today.'; $('#resTip').textContent = p.tip || '';
-    $('#resList').innerHTML = p.blocks.map((b, i) => `<li class="res-item${b.on ? '' : ' off'}"><button type="button" class="chk" data-i="${i}" aria-pressed="${b.on}" aria-label="${b.on ? 'Leave out' : 'Include'}: ${esc(b.title)}"><i style="${b.on ? 'background:var(--lime);border-color:var(--lime)' : ''}"><svg class="ic" style="${b.on ? 'opacity:1;transform:none' : ''}"><use href="#i-check"/></svg></i></button>
-      <div class="res-txt"><b>${esc(b.title)}</b><span>${b.minutes ? fmtMin(b.minutes) + ' (estimate)' : ''}${b.priority === 'high' ? ' · <span class="r-hi">High priority</span>' : ''}${b.deadline ? ' · Due ' + esc(b.deadline) : ''}</span>${b.firstStep ? `<span>First step: ${esc(b.firstStep)}</span>` : ''}</div></li>`).join('');
+    $('#resList').innerHTML = p.blocks.map((b, i) => `<li class="res-item${b.on ? '' : ' off'}"><button type="button" class="chk" data-i="${i}" aria-pressed="${b.on}" aria-label="Belongs on today: ${esc(b.title)}"><i style="${b.on ? 'background:var(--success);border-color:var(--success)' : ''}"><svg class="ic" style="${b.on ? 'opacity:1;transform:none' : ''}"><use href="#i-check"/></svg></i></button>
+      <div class="res-txt"><input class="res-title" data-i="${i}" value="${esc(b.title)}" maxlength="80" aria-label="Task title" />
+      <span class="res-chips">${b.minutes ? `<span>~${fmtMin(b.minutes)}</span>` : ''}${b.priority === 'high' ? '<span class="r-hi">High priority</span>' : ''}${b.deadline ? `<span>Due ${esc(b.deadline)}</span>` : ''}${b.firstStep ? `<span class="r-step">First: ${esc(b.firstStep)}</span>` : ''}</span></div></li>`).join('');
     const n = p.blocks.filter(b => b.on).length; $('#resAddLabel').textContent = n ? `Add ${n} ${n === 1 ? 'task' : 'tasks'} to today` : 'Choose at least one'; $('#resAdd').disabled = !n;
   }
   $('#resList').addEventListener('click', e => { const c = e.target.closest('.chk'); if (!c) return; const b = planResult.blocks[c.dataset.i]; b.on = !b.on; renderPlanResult(); });
+  $('#resList').addEventListener('input', e => { const x = e.target.closest('.res-title'); if (!x) return; planResult.blocks[x.dataset.i].title = x.value; });
   $('#resBack').addEventListener('click', () => mindView('mindInputArea'));
   $('#resAdd').addEventListener('click', () => {
     const t = today(); const added = [];
     planResult.blocks.filter(b => b.on).forEach(b => {
       const p = b.deadline ? parse(b.title + ' by ' + b.deadline) : null;
-      const task = { id: uid(), title: b.title.slice(0, 80), minutes: b.minutes || 30, high: b.priority === 'high', date: t, dueAt: p && p.dueAt ? p.dueAt : null, why: b.why || '', steps: b.firstStep ? [{ id: uid(), text: b.firstStep, done: false }] : [], done: false, createdAt: Date.now(), source: 'ai' };
+      const task = { id: uid(), title: (b.title.trim() || 'Untitled task').slice(0, 80), minutes: b.minutes || 30, high: b.priority === 'high', date: t, dueAt: p && p.dueAt ? p.dueAt : null, why: b.why || '', steps: b.firstStep ? [{ id: uid(), text: b.firstStep, done: false }] : [], done: false, createdAt: Date.now(), source: 'ai' };
       S.tasks.push(task); added.push(task);
     });
     save(); resetMind(); closeSheet(); selDate = t; sel = added[0] && added[0].id; go('planner');
@@ -422,6 +430,13 @@
     const r = await api('/api/step', { action: 'smaller', task: firstResult.title, step: firstResult.steps[0] });
     if (r.ok && r.data.steps && r.data.steps.length) { firstResult.steps = [...r.data.steps, ...firstResult.steps.slice(1)]; $('#firstStepText').textContent = firstResult.steps[0]; toast('Smaller. You can do this one.'); }
     else toast(r.data.error || "Couldn't shrink it. Try again.");
+  });
+  $('#firstAnother').addEventListener('click', async () => {
+    const btn = $('#firstAnother'); btn.disabled = true;
+    const r = await api('/api/step', { action: 'another', task: firstResult.title, avoid: firstResult.steps.slice(0, 6) });
+    btn.disabled = false;
+    if (r.ok && r.data.step) { firstResult.steps = [r.data.step, ...firstResult.steps.slice(1)]; $('#firstStepText').textContent = r.data.step; toast('Here is a different way in.'); }
+    else toast(r.data.error || "Couldn't find another one. Try again.");
   });
   function plainAdd() {
     const parts = $('#mindText').value.split(/\n|;|,|\band\b|\balso\b/i).map(s => s.trim().replace(/^(i (need|have) to|i should|need to|have to)\s+/i, '')).filter(s => s.length > 2).slice(0, 12);
@@ -515,7 +530,8 @@
     const mins = Math.max(1, Math.round(ms / MIN)), lvAfter = level();
     $('#fRun').hidden = true; $('#fCtrls').hidden = true; $('#fDoneView').hidden = false; $('#fDoneCtrls').hidden = false;
     $('#fDoneSub').textContent = reason === 'time' ? `You focused for ${mins} min. Keep the momentum or stop here.` : `You showed up for ${mins} min.`;
-    $('#fReward').textContent = lvAfter > lvBefore ? `District Lv. ${lvAfter}: ${LumioDistrict.UNLOCKS[lvAfter - 1]} unlocked` : `+${mins} focus min for your district`;
+    $('#fReward').textContent = lvAfter > lvBefore ? `New in your town: ${LumioDistrict.UNLOCKS[lvAfter - 1]}` : `+${mins} focus min for your town`;
+    $('#fRewardArt').innerHTML = LumioDistrict.svg(lvAfter);
     const b = buddy(); const canRelay = b && b.acceptsNudges && !b.nudgeAvailableAt;
     $('#fRelay').hidden = !canRelay; if (b) $('#fRelayName').textContent = b.name;
     $('#fMore').dataset.task = f.taskId || ''; haptic([20, 40, 20]);
@@ -524,7 +540,7 @@
   }
   function closeFocus() { const el = $('#focus'); el.classList.add('out'); device.classList.remove('focus-on'); app.classList.remove('focus-on'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 280); }
   $('#fMore').addEventListener('click', () => { const t = taskById($('#fMore').dataset.task); S.focus = null; startFocus(t, 5); });
-  $('#fFinish').addEventListener('click', () => { closeFocus(); renderAll(); });
+  $('#fFinish').addEventListener('click', () => { closeFocus(); go('today'); });
   $('#fRelay').addEventListener('click', async () => {
     const r = await api('/api/together?action=together', {});
     if (r.ok) { toast(`Sent. ${buddy() ? buddy().name : 'Your buddy'} can start whenever they're ready.`); $('#fRelay').hidden = true; pollTogether(); }
@@ -611,7 +627,7 @@
     if (b.dataset.friend === 'invite') return openInvite();
     if (b.dataset.friend === 'demo') {
       $('#frTitle').textContent = b.dataset.name;
-      $('#frBody').innerHTML = `<p class="muted">${esc(b.dataset.name)} is a demo friend, so you can see how Together works. Real friends see that you're focusing, never what you're working on.</p><button type="button" class="btn-lime" id="frInvite"><svg class="ic"><use href="#i-user-plus"/></svg>Invite a real friend</button>`;
+      $('#frBody').innerHTML = `<p class="muted">${esc(b.dataset.name)} is a demo friend, so you can see how Together works. Real friends see that you're focusing, never what you're working on.</p><button type="button" class="btn-violet" id="frInvite"><svg class="ic"><use href="#i-user-plus"/></svg>Invite a real friend</button>`;
       openSheet('sh-friend'); $('#frInvite').onclick = () => openInvite(); return;
     }
     openFriend();
@@ -639,9 +655,9 @@
   async function openInvite() {
     const body = $('#invBody');
     if (!account.user) {
-      body.innerHTML = `<p class="muted">To invite a friend, you need your own account, so they know who's inviting them.</p><button type="button" class="btn-lime" data-open-account>Log in or create account</button>`;
+      body.innerHTML = `<p class="muted">To invite a friend, you need your own account, so they know who's inviting them.</p><button type="button" class="btn-violet" data-open-account>Log in or create account</button>`;
     } else if (account.user.email === DEMO.email) {
-      body.innerHTML = `<p class="muted">The shared demo account can't invite friends. Create your own free account to invite one person you trust.</p><button type="button" class="btn-lime" data-open-account>Create a free account</button>`;
+      body.innerHTML = `<p class="muted">The shared demo account can't invite friends. Create your own free account to invite one person you trust.</p><button type="button" class="btn-violet" data-open-account>Create a free account</button>`;
     } else if (buddy()) {
       body.innerHTML = `<p class="muted">You're connected with <b>${esc(buddy().name)}</b>. Lumio keeps it to one trusted buddy for now.</p><button type="button" class="btn-soft wide" id="invOpenFriend">See ${esc(buddy().name)}</button>`;
       setTimeout(() => { const x = $('#invOpenFriend'); if (x) x.onclick = () => openFriend(); });
@@ -650,7 +666,7 @@
       body.innerHTML = `${named ? '' : '<label class="lbl" for="invName">Your first name</label><input id="invName" maxlength="30" autocomplete="given-name" placeholder="So they know it\'s you" />'}
         <p class="muted" style="margin-top:12px">They'll see when you start a focus (if you turn sharing on). Never your tasks.</p>
         <p class="err" id="invErr" hidden></p>
-        <button type="button" class="btn-lime" id="invMake"><svg class="ic"><use href="#i-send"/></svg>Create invite link</button><div id="invOut"></div>`;
+        <button type="button" class="btn-violet" id="invMake"><svg class="ic"><use href="#i-send"/></svg>Create invite link</button><div id="invOut"></div>`;
       setTimeout(() => {
         $('#invMake').onclick = async () => {
           const n = $('#invName'); if (n) { if (n.value.trim().length < 1) { $('#invErr').textContent = 'Add your first name first.'; $('#invErr').hidden = false; return; } const p = await api('/api/together?action=prefs', { name: n.value.trim() }); if (!p.ok) { $('#invErr').textContent = p.data.error; $('#invErr').hidden = false; return; } S.name = S.name || n.value.trim(); save(); }
@@ -671,7 +687,7 @@
     return [
       { id: 'streak', got: st >= 2, cls: 'a-peach', ic: 'i-flame', label: st >= 2 ? `${st}-day streak` : '2-day streak' },
       { id: 'team', got: shared, cls: 'a-lav', ic: 'i-users', label: 'Team focus' },
-      { id: 'district', got: lv >= 2, cls: 'a-green', ic: 'i-sprout', label: `District Lv. ${Math.max(2, lv)}` },
+      { id: 'district', got: lv >= 2, cls: 'a-green', ic: 'i-sprout', label: `Town Lv. ${Math.max(2, lv)}` },
       { id: 'first', got: S.sessions.length > 0, cls: 'a-blue', ic: 'i-timer', label: 'First start' },
       { id: 'ten', got: doneN >= 10, cls: 'a-peach', ic: 'i-check-sq', label: '10 tasks done' },
       { id: 'hour', got: totalMin() >= 60, cls: 'a-lav', ic: 'i-spark', label: 'First hour' },
@@ -695,7 +711,7 @@
     $('#dbLevel').textContent = `Lv. ${lv}`;
     if ($('#districtArtBig').dataset.lv !== String(lv)) { $('#districtArtBig').innerHTML = LumioDistrict.svg(lv); $('#districtArtBig').dataset.lv = lv; }
     $('#dbFill').style.width = nx ? ((tm - prev) / (nx - prev) * 100) + '%' : '100%';
-    $('#dbNext').textContent = nx ? `${nx - tm} focus minutes until Lv. ${lv + 1}: ${LumioDistrict.UNLOCKS[lv]}.` : 'Your district is complete. Beautiful.';
+    $('#dbNext').textContent = nx ? `${nx - tm} focus minutes until Lv. ${lv + 1}: ${LumioDistrict.UNLOCKS[lv]}.` : 'Your town is complete. Beautiful.';
     $('#achieveAll').innerHTML = achievements().map(achHTML).join('');
   }
   function insight() {
@@ -729,7 +745,7 @@
       <label class="toggle"><input type="checkbox" id="accSound" ${S.settings.sound ? 'checked' : ''}/><span class="tg"></span><span>Ambient sound during focus</span></label>`;
     if (!u) {
       body.innerHTML = `<div class="acc-card"><b>You're using Lumio as a guest</b><p>Your tasks stay on this device. An account adds AI planning, a buddy and Lumio Plus.</p></div>
-        <button type="button" class="btn-lime" id="accDemo">Use the demo account</button>
+        <button type="button" class="btn-violet" id="accDemo">Use the demo account</button>
         <p class="muted small" style="text-align:center;margin-top:8px">demo@demo.com · password123!</p>
         <div class="seg" style="margin-top:16px" role="tablist"><button type="button" role="tab" class="${mode === 'login' ? 'on' : ''}" data-am="login" style="flex:1">Log in</button><button type="button" role="tab" class="${mode === 'signup' ? 'on' : ''}" data-am="signup" style="flex:1">Create account</button></div>
         <form id="accForm" novalidate><label class="lbl" for="accEmail">Email</label><input id="accEmail" type="email" autocomplete="email" required />
@@ -738,7 +754,7 @@
     } else {
       const paid = u.plan === 'personal';
       body.innerHTML = `<div class="acc-card"><b>${esc(u.email)}</b><p>${paid ? 'Lumio Plus' : 'Free plan'} · ${u.aiLeft ?? 0} of ${u.aiLimit ?? (paid ? 100 : 5)} AI actions left today</p></div>
-        ${paid && u.email !== DEMO.email ? '' : `<button type="button" class="btn-lime" id="accPlus">${u.email === DEMO.email ? 'See the Stripe checkout ($6.99/mo)' : 'Get Lumio Plus · $6.99/month'}</button>${u.email === DEMO.email ? '<p class="muted small" style="text-align:center;margin-top:8px">Test mode: card 4242 4242 4242 4242, any future date and CVC.</p>' : ''}`}
+        ${paid && u.email !== DEMO.email ? '' : `<button type="button" class="btn-violet" id="accPlus">${u.email === DEMO.email ? 'See the Stripe checkout ($6.99/mo)' : 'Get Lumio Plus · $6.99/month'}</button>${u.email === DEMO.email ? '<p class="muted small" style="text-align:center;margin-top:8px">Test mode: card 4242 4242 4242 4242, any future date and CVC.</p>' : ''}`}
         ${settings}<button type="button" class="btn-soft wide" id="accOut">Log out</button>`;
     }
     body.insertAdjacentHTML('beforeend', `<button type="button" class="btn-text" id="accReset">Reset this device's demo data</button><a class="btn-text" href="/" style="text-align:center;line-height:48px;text-decoration:none">Back to the Lumio website</a>`);
@@ -753,11 +769,62 @@
       e.preventDefault(); const err = $('#accErr'); err.hidden = true;
       const r = await api(`/api/auth?action=${mode}`, { email: $('#accEmail').value.trim(), password: $('#accPw').value });
       if (!r.ok) { err.textContent = r.data.error || 'Something went wrong. Try again.'; err.hidden = false; return; }
-      account.user = r.data.user; await pollTogether(); closeSheet(); renderAll(); toast(mode === 'login' ? 'Welcome back.' : 'Account created. AI planning is on.');
+      account.user = r.data.user; await pollTogether(); closeSheet(true); renderAll(); toast(mode === 'login' ? 'Welcome back.' : 'Account created. AI planning is on.');
+      let pj = null; try { pj = sessionStorage.getItem('lumio:join'); } catch { /* private mode */ }
+      if (pj) openJoin(pj);
     };
     const o = $('#accOut'); if (o) o.onclick = async () => { await api('/api/auth?action=logout', {}); account.user = null; together.data = null; closeSheet(); renderAll(); toast('Logged out.'); };
     const p = $('#accPlus'); if (p) p.onclick = async () => { p.disabled = true; const r = await api('/api/checkout?action=create', { from: 'demo' }); p.disabled = false; if (r.ok && r.data.url) location.href = r.data.url; else toast(r.data.error || 'Checkout is unavailable right now.'); };
   }
+
+  /* ---------------- invite links: #/join/<token> ---------------- */
+  async function openJoin(token) {
+    const body = $('#joinBody'); body.innerHTML = '<div class="skel"></div><div class="skel short"></div>'; openSheet('sh-join');
+    const r = await api(`/api/together?action=preview&token=${encodeURIComponent(token)}`);
+    const clear = () => { try { sessionStorage.removeItem('lumio:join'); } catch { /* private mode */ } };
+    if (!r.ok || !r.data.valid) { clear(); body.innerHTML = `<p class="first-step">This invite isn't valid anymore.</p><p class="muted" style="margin-top:6px">${r.data.status === 'expired' ? 'It expired.' : 'It was already used or canceled.'} Ask your friend for a new link.</p><button type="button" class="btn-soft wide" data-close>OK</button>`; return; }
+    const who = esc(r.data.inviterName);
+    const sees = `<div class="sees"><div class="yes"><b>${who} will see</b>That you started a focus, only if you turn sharing on. A simple “showed up today.”</div><div class="no"><b>${who} never sees</b>Your tasks, steps, notes, or anything you type to the AI.</div></div>`;
+    $('#joinTitle').textContent = `${r.data.inviterName} invited you`;
+    if (!account.user) {
+      body.innerHTML = `<div class="join-who"><span class="av">${who.slice(0, 1).toUpperCase()}</span><p><b>${who}</b> wants you as their Lumio buddy.</p></div>${sees}<button type="button" class="btn-violet" id="joinLogin">Log in or create an account to accept</button><button type="button" class="btn-text" id="joinNo">No thanks</button>`;
+      $('#joinLogin').onclick = () => openAccount('signup');
+    } else {
+      body.innerHTML = `<div class="join-who"><span class="av">${who.slice(0, 1).toUpperCase()}</span><p><b>${who}</b> wants you as their Lumio buddy.</p></div>${sees}
+        <label class="lbl" for="joinName">Your first name</label><input id="joinName" maxlength="30" autocomplete="given-name" value="${esc(S.name)}" placeholder="So they know it's you"/>
+        <label class="toggle"><input type="checkbox" id="joinShare"/><span class="tg"></span><span>Let ${who} see when I'm focusing</span></label>
+        <p class="err" id="joinErr" hidden></p>
+        <button type="button" class="btn-violet" id="joinYes"><svg class="ic"><use href="#i-users"/></svg>Accept</button><button type="button" class="btn-text" id="joinNo">No thanks</button>`;
+      $('#joinYes').onclick = async () => {
+        const name = $('#joinName').value.trim(); if (!name) { $('#joinErr').textContent = 'Add your first name so they know it\'s you.'; $('#joinErr').hidden = false; return; }
+        $('#joinYes').disabled = true;
+        const a = await api('/api/together?action=accept', { token, name, shareStatus: $('#joinShare').checked });
+        $('#joinYes').disabled = false;
+        if (!a.ok) { $('#joinErr').textContent = a.data.error || "Couldn't accept. Try again."; $('#joinErr').hidden = false; return; }
+        clear(); if (!S.name) { S.name = name; save(); }
+        closeSheet(); await pollTogether(); go('together'); toast(`You and ${r.data.inviterName} are buddies now.`);
+      };
+    }
+    $('#joinNo').onclick = async () => { clear(); closeSheet(); if (account.user) await api('/api/together?action=decline', { token }); toast('No problem. Nothing was shared.'); };
+  }
+
+  /* ---------------- one-time move from the old Lumio app on this device ---------------- */
+  (function migrate() {
+    if (S.migrated) return; S.migrated = true;
+    try {
+      const old = JSON.parse(localStorage.getItem('comeback:v1') || 'null');
+      if (old && Array.isArray(old.tasks)) {
+        const t = today(); let n = 0;
+        old.tasks.filter(x => x && x.title && !x.done).slice(0, 50).forEach(x => {
+          const due = x.dueAt ? dayKey(new Date(x.dueAt)) : null;
+          S.tasks.push({ id: uid(), title: String(x.title).slice(0, 80), minutes: 30, date: due && due > t ? due : t, dueAt: x.dueAt || null, steps: (x.steps || []).filter(s => s && s.text).map(s => ({ id: uid(), text: String(s.text), done: !!s.done })), done: false, createdAt: Date.now(), source: 'import' }); n++;
+        });
+        (old.sessions || []).filter(s => s && s.start && s.ms > 0).forEach(s => S.sessions.push({ id: uid(), taskId: null, title: 'Focus', start: s.start, end: s.end || s.start + s.ms, ms: s.ms, shared: false }));
+        if (n) { S.tasks = S.tasks.filter(x => !x.sample); setTimeout(() => toast(`Brought over ${n} ${n === 1 ? 'task' : 'tasks'} from the old Lumio.`), 900); }
+      }
+    } catch { /* nothing to move */ }
+    save();
+  })();
 
   /* ---------------- all ---------------- */
   function renderAll() { renderToday(); renderPlanner(); renderTogether(); renderProgress(); }
@@ -776,11 +843,27 @@
   });
 
   /* ---------------- boot ---------------- */
-  addEventListener('hashchange', () => go(location.hash.slice(1), false));
-  go(location.hash.slice(1) || 'today', false);
+  function route(push) {
+    const h = location.hash.replace(/^#\/?/, '');
+    const j = h.match(/^join\/([A-Za-z0-9_-]{20,100})/);
+    if (j) { try { sessionStorage.setItem('lumio:join', j[1]); } catch { /* private mode */ } history.replaceState(null, '', location.pathname + location.search + '#together'); go('together', false); openJoin(j[1]); return; }
+    if (h === 'account') { go('progress', false); openAccount(); return; }
+    go(h || 'today', push);
+  }
+  addEventListener('hashchange', () => route(false));
+  route(false);
   if (S.focus) { showFocus(); }
-  loadMe().then(async () => { // coming back from Stripe Checkout
-    const q = new URLSearchParams(location.search), res = q.get('checkout'); if (!res) return;
+  loadMe().then(async () => {
+    const q = new URLSearchParams(location.search);
+    // "Try the demo account" on the website
+    if (q.get('demo') === '1') { history.replaceState(null, '', location.pathname + location.hash); if (!account.user || account.user.email !== DEMO.email) await demoLogin(); }
+    // text typed into the website's hero box
+    const pre = q.get('q');
+    if (pre) { history.replaceState(null, '', location.pathname + location.hash); openMind(); $('#mindText').value = pre.slice(0, 2000); $('#mindGo').click(); }
+    // a pending invite after logging in
+    let pj = null; try { pj = sessionStorage.getItem('lumio:join'); } catch { /* private mode */ }
+    if (pj && account.user && !openSheetEl) openJoin(pj);
+    const res = q.get('checkout'); if (!res) return;
     history.replaceState(null, '', location.pathname + location.hash);
     if (res === 'cancel') return toast("Checkout canceled. You weren't charged.");
     const r = await api('/api/checkout?action=verify', { sessionId: q.get('session_id') || '' });

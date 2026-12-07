@@ -1,760 +1,203 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#fbfaff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0f0d24" media="(prefers-color-scheme: dark)" />
-  <meta name="description" content="Lumio turns overwhelming tasks into tiny beginnings, with a little help from AI and someone you trust. Starting is easier together." />
-  <meta property="og:title" content="Lumio · Find your first step" />
-  <meta property="og:description" content="Get a small first step, start a five-minute focus session, and invite a buddy if you want company." />
-  <title>Lumio · Starting is easier together</title>
-  <script>try{var t=localStorage.getItem('comeback:theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235b4bff'/%3E%3Ccircle cx='15' cy='17' r='9.5' fill='%23fff' fill-opacity='.2'/%3E%3Ccircle cx='15' cy='17' r='5.8' fill='%23fff'/%3E%3Cpath d='M23.6 5.6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z' fill='%23fff'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Manrope:wght@600;700;800&family=Fraunces:ital,opsz,wght@1,9..144,500;1,9..144,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <title>Lumio · Life is a lot. Make it lighter.</title>
+  <meta name="description" content="Lumio turns what feels heavy into one small first step, gives you five calm minutes to start, and lets a friend see you show up." />
+  <meta property="og:title" content="Lumio · Life is a lot. Make it lighter." />
+  <meta property="og:description" content="One small first step, five calm minutes, and a friend who sees you show up." />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%236B5B95'/%3E%3Cpath d='M16 5.5c.6 5.6 3.4 8.4 9 9-5.6.6-8.4 3.4-9 9-.6-5.6-3.4-8.4-9-9 5.6-.6 8.4-3.4 9-9Z' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Lumio" />
+  <link rel="preload" href="app/fonts/pjs-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="app/fonts/pjs-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="home.css" />
+  <script src="home.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="atmos" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 
-  <header class="site-header">
-    <nav class="nav container" aria-label="Primary">
-      <a href="#/home" class="brand" aria-label="Lumio home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset=".6" stop-color="#7c5cff"/><stop offset="1" stop-color="#ff8a6b"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><circle cx="15" cy="17" r="9.5" fill="#fff" fill-opacity=".2"/><circle cx="15" cy="17" r="5.8" fill="#fff"/><path d="M23.6 5.6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff"/></svg>
+  <header class="top">
+    <nav class="wrap nav" aria-label="Main">
+      <a class="brand" href="/" aria-label="Lumio home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.7 8 16 11.3 22.5 12 16 12.7 12.7 16 12 22.5 11.3 16 8 12.7 1.5 12 8 11.3 11.3 8 12 1.5Z"/></svg>
         <span>Lumio</span>
       </a>
-      <div class="nav-links site-only">
-        <a href="#how">How it works</a><a href="#tour">See it</a><a href="#together">Better Together</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
-      </div>
-      <div class="app-tabs app-only" aria-label="App">
-        <a href="#/now" data-tab="now">Live</a>
-        <a href="#/together" data-tab="together">Together <i class="dot" id="tabDot" hidden></i></a>
-        <a href="#/world" data-tab="world">World</a>
-        <a href="#/progress" data-tab="progress">Progress</a>
+      <div class="nav-links">
+        <a href="#how">How it works</a><a href="#together">Together</a><a href="#town">Your town</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
       </div>
       <div class="nav-right">
-        <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
-        <a href="#/account" class="nav-account" data-acct-label>Log in</a>
-        <a href="/demo/" class="btn btn-primary btn-sm site-only">Open App Demo</a>
+        <a class="nav-login" href="/app/#account">Log in</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Open App Demo</a>
       </div>
     </nav>
   </header>
 
   <main id="main">
-  <!-- ===================== LANDING ===================== -->
-  <div class="view" data-view="home">
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy rise">
-
-          <h1>Make your <em>next move.</em></h1>
-          <p class="lead">See what fits the time you have. Begin with one clear action, and adapt as the work changes.</p>
-          <form class="hero-form" id="heroForm" autocomplete="off">
-            <label for="heroTask" class="sr-only">What's one thing you want to start?</label>
-            <input class="input" id="heroTask" maxlength="300" placeholder="What's one thing you want to start?" />
-            <button class="btn btn-primary" type="submit">Help me begin</button>
-          </form>
-          <div class="hero-explore">
-            <a href="#/now">Open Lumio Live</a>
-            <a href="#/world">Explore the Night Atlas</a>
-          </div>
-          <p class="trust"><span>Free</span><span>No sign-up to try</span><span>Your buddy never sees your tasks</span></p>
-          <div class="hero-demo-cta">
-            <a class="btn btn-primary btn-sm" href="/demo/">Open App Demo</a>
-            <button type="button" class="btn btn-ghost btn-sm" data-demo>Try the full demo</button>
-            <span>One click, no sign-up. Or log in with <b>demo@demo.com</b> · <b>password123!</b></span>
-          </div>
+    <!-- HERO -->
+    <section class="hero wrap" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow">For anyone who struggles to get started</p>
+        <h1 id="heroTitle">Life is a lot.<br /><span>Make it lighter.</span></h1>
+        <p class="lead">Lumio turns what feels heavy into one small first step, gives you five calm minutes to start, and lets a friend see you show up.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-xl" href="/app/" id="heroOpen">Open App Demo
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost btn-xl" href="/app/?demo=1">Try the demo account</a>
         </div>
-        <section class="start-preview" aria-labelledby="previewTitle">
-          <div class="sample-signal" aria-hidden="true"><span id="sampleSignal">READY</span></div>
-          <div class="preview-header"><h2 id="previewTitle">Try a sample task</h2><p>Interactive preview · No AI call</p></div>
-          <div class="preview-options" role="group" aria-label="Sample tasks">
-            <button type="button" data-preview="essay" aria-pressed="true">Write an essay</button>
-            <button type="button" data-preview="study" aria-pressed="false">Study for a test</button>
-            <button type="button" data-preview="email" aria-pressed="false">Reply to an email</button>
+        <p class="fine">Free. No sign-up needed. Graders: one click logs in as <b>demo@demo.com</b> · <b>password123!</b></p>
+        <form class="ask" id="askForm" action="/app/" method="get">
+          <label for="askInput">Or tell Lumio what's on your mind</label>
+          <div class="ask-row">
+            <input id="askInput" name="q" maxlength="300" autocomplete="off" placeholder="Calc exam Friday and I haven't started…" />
+            <button type="submit" class="btn btn-soft" aria-label="Get my first step">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
           </div>
-          <div class="preview-step">
-            <p id="previewLabel">Your first step</p>
-            <p id="previewStep" role="status">Open the essay prompt and read the first question.</p>
-            <button type="button" class="btn btn-primary" id="previewAction">Preview five-minute focus</button>
-          </div>
-        </section>
+        </form>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="phone"><img src="assets/app/today.jpg" alt="" width="390" height="844" fetchpriority="high" /></div>
+        <div class="float f1"><small>Your first step</small><b>Open the essay prompt and read the first question.</b></div>
+        <div class="float f2"><i></i>You started. That counts.</div>
       </div>
     </section>
 
-    <section class="live-story" aria-labelledby="liveStoryTitle">
-      <div class="container">
-        <div class="story-instrument" aria-hidden="true"><div class="story-needle"></div><div class="story-core"></div></div>
-        <div class="story-copy">
-          <h2 id="liveStoryTitle">Your next move starts here.</h2>
-          <p>Set the time you have. Pick one move. Get help when the work changes.</p>
-          <a class="btn" href="/demo/">Open App Demo</a>
-        </div>
+    <!-- HOW -->
+    <section class="sec" id="how" aria-labelledby="howTitle">
+      <div class="wrap">
+        <div class="sec-head"><p class="eyebrow">How it works</p><h2 id="howTitle">From "I can't face it" to "I started" in a minute.</h2></div>
+        <ol class="how">
+          <li class="reveal"><div class="mini"><img src="assets/app/mind.jpg" alt="The What's on your mind sheet with a text box and an Organize with AI button." loading="lazy" width="390" height="844" /></div>
+            <span class="num">1</span><h3>Say what feels heavy</h3><p>In your own words, or drop in a screenshot of the assignment. No setup, no categories.</p></li>
+          <li class="reveal"><div class="mini"><img src="assets/app/planner.jpg" alt="The Planner with today's tasks and a current task panel with a Start button." loading="lazy" width="390" height="844" /></div>
+            <span class="num">2</span><h3>Get one tiny step</h3><p>AI pulls out your tasks and picks a first step. Make it smaller or try another until it feels doable.</p></li>
+          <li class="reveal"><div class="mini"><img src="assets/app/focus.jpg" alt="A calm focus timer counting down from five minutes with the current step below it." loading="lazy" width="390" height="844" /></div>
+            <span class="num">3</span><h3>Start for five minutes</h3><p>A quiet timer and one step on screen. Stop early if you need to. You started. That counts.</p></li>
+        </ol>
+        <div class="center"><a class="btn btn-primary" href="/app/">Try it in the app demo</a></div>
       </div>
     </section>
 
-    <section class="section" id="how" aria-labelledby="how-title">
-      <div class="container">
-        <div class="section-head"><span class="kicker">How it works</span><h2 id="how-title">From "I can't face it" to "I started" in a minute.</h2></div>
-        <div class="steps3">
-          <div class="s3 glass tilt"><b>1</b><h3>Say what feels heavy</h3><p>In your own words. "Calc exam Thursday and I haven't studied." No setup, no categories, no colors to pick.</p></div>
-          <div class="s3 glass tilt"><b>2</b><h3>Get one tiny step</h3><p>Get a quick suggestion or use AI with an account. Make the step smaller, try another, or write your own.</p></div>
-          <div class="s3 glass tilt"><b>3</b><h3>Start for five minutes</h3><p>A calm, quiet space and a gentle timer. Stop early if you need to. You started. That counts.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section shots-sec" id="tour" aria-labelledby="tour-title">
-      <div class="container">
-        <div class="section-head"><span class="kicker">See it in action</span><h2 id="tour-title">This is what starting looks like.</h2><p class="lead">Real screens from the app, on a phone.</p></div>
-        <div class="shots" tabindex="0" aria-label="App screenshots, scroll sideways">
-          <figure class="shot"><div class="phone"><img src="assets/shots/1-first-step.jpg" width="280" height="606" loading="lazy" alt="Lumio app showing a first step for a history essay: open the essay prompt and read only the first paragraph, about 3 minutes, with Start now, Make it smaller and Try another step buttons."></div><figcaption><b>1 · One tiny step</b>Type what you're avoiding. AI turns it into one small thing to do first.</figcaption></figure>
-          <figure class="shot"><div class="phone"><img src="assets/shots/2-focus.jpg" width="280" height="606" loading="lazy" alt="A calm five-minute focus screen with a glowing timer at 4:50 and buttons for Pause, Done with this step, I'm stuck and I got distracted."></div><figcaption><b>2 · Five calm minutes</b>A quiet timer and one step on screen. Stuck or distracted? One tap brings you back.</figcaption></figure>
-          <figure class="shot"><div class="phone"><img src="assets/shots/3-buddy.jpg" width="280" height="606" loading="lazy" alt="The buddy screen: Maya is taking a small step right now, with buttons to start together, send encouragement or say I saw you show up."></div><figcaption><b>3 · Your buddy sees you start</b>They see <i>that</i> you showed up, never <i>what</i> you're working on.</figcaption></figure>
-          <figure class="shot"><div class="phone"><img src="assets/shots/4-started.jpg" width="280" height="606" loading="lazy" alt="Completion screen reading You started. That counts. You showed up for 1 min. With options to keep going 5 more minutes, take a break or finish for now."></div><figcaption><b>4 · Starting counts</b>Stop whenever you like. Or keep the momentum for five more minutes.</figcaption></figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="section together-sec" id="together" aria-labelledby="tog-title">
-      <div class="container together-grid">
-        <div>
-          <span class="kicker">Better Together</span>
-          <h2 id="tog-title">Some things are easier with someone beside you.</h2>
-          <p class="lead">Invite one person you trust: a friend, sibling, roommate or partner. They're not your supervisor. They just get to see that you showed up.</p>
+    <!-- TOGETHER -->
+    <section class="sec alt" id="together" aria-labelledby="togTitle">
+      <div class="wrap split">
+        <div class="reveal">
+          <p class="eyebrow">Better together</p>
+          <h2 id="togTitle">Some things are easier with someone beside you.</h2>
+          <p class="lead">Invite one person you trust. They're not your supervisor. They just get to see that you showed up.</p>
           <div class="sees">
-            <div class="see yes"><h3>Your buddy can see</h3><ul><li>That you started a session, if you share it</li><li>That you're focusing right now</li><li>A simple "you showed up today"</li></ul></div>
-            <div class="see no"><h3>Your buddy never sees</h3><ul><li>What your task is</li><li>Your steps, notes or reflections</li><li>Anything you typed to the AI</li><li>Your history</li></ul></div>
+            <div class="see yes"><h3>Your buddy can see</h3><ul><li>That you started, if you turn sharing on</li><li>That you're focusing right now</li><li>A simple "showed up today"</li></ul></div>
+            <div class="see no"><h3>Your buddy never sees</h3><ul><li>What your task is</li><li>Your steps or notes</li><li>Anything you type to the AI</li></ul></div>
           </div>
         </div>
-        <div class="pair glass" aria-hidden="true">
-          <div class="person"><span class="av big">H</span><b>You</b><small>taking a small step</small></div>
-          <div class="link"><i></i><i></i><i></i></div>
-          <div class="person"><span class="av big b2">S</span><b>Sam</b><small>"Still there? You've got this."</small></div>
-          <p class="pair-note">Someone saw you show up today.</p>
+        <div class="phone small reveal" aria-hidden="true"><img src="assets/app/together.jpg" alt="" loading="lazy" width="390" height="844" /></div>
+      </div>
+    </section>
+
+    <!-- TOWN -->
+    <section class="sec" id="town" aria-labelledby="townTitle">
+      <div class="wrap split rev">
+        <div class="town-art reveal" id="townArt" aria-hidden="true"></div>
+        <div class="reveal">
+          <p class="eyebrow">Your town</p>
+          <h2 id="townTitle">Every start builds something.</h2>
+          <p class="lead">Each focus session grows your own little town: a cottage, a café, a library, a park. It never shrinks. Miss a week and it simply waits for you.</p>
+          <ul class="checks">
+            <li>No streaks to lose and no scores</li>
+            <li>Rewards for starting, not for screen time</li>
+            <li>Coming next: your own island to upgrade, and a bridge to your buddy's</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="why-title">
-      <div class="container narrow">
-        <div class="section-head"><span class="kicker">What we believe</span><h2 id="why-title">Kind by design.</h2></div>
-        <div class="beliefs">
-          <div class="belief glass"><b>Starting matters more than finishing.</b><span>We measure beginnings, not perfection.</span></div>
-          <div class="belief glass"><b>No streaks to lose.</b><span>Miss a day? Nothing breaks. Come back whenever.</span></div>
-          <div class="belief glass"><b>Nothing moves without you.</b><span>Missed something? You choose what happens. Every change has Undo.</span></div>
-          <div class="belief glass"><b>Solo works perfectly too.</b><span>A buddy makes it nicer. It's never required.</span></div>
-        </div>
+    <!-- BELIEFS -->
+    <section class="sec alt" aria-labelledby="whyTitle">
+      <div class="wrap">
+        <div class="sec-head"><p class="eyebrow">What we believe</p><h2 id="whyTitle">Kind by design.</h2></div>
+        <ul class="beliefs">
+          <li class="reveal"><b>Starting matters more than finishing.</b><span>We count beginnings, not perfection.</span></li>
+          <li class="reveal"><b>No streaks to lose.</b><span>Miss a day? Nothing breaks. Come back whenever.</span></li>
+          <li class="reveal"><b>Nothing moves without you.</b><span>AI suggests, you decide. Every change has Undo.</span></li>
+          <li class="reveal"><b>Solo works perfectly too.</b><span>A buddy makes it nicer. It's never required.</span></li>
+        </ul>
       </div>
     </section>
 
-    <section class="section" id="pricing" aria-labelledby="pricing-title">
-      <div class="container narrow">
-        <div class="section-head"><span class="kicker">Pricing</span><h2 id="pricing-title">Free to start. Upgrade when it helps.</h2></div>
+    <!-- PRICING -->
+    <section class="sec" id="pricing" aria-labelledby="priceTitle">
+      <div class="wrap narrow">
+        <div class="sec-head"><p class="eyebrow">Pricing</p><h2 id="priceTitle">Free to start. Plus when you want more help.</h2></div>
         <div class="prices">
-          <div class="price glass">
-            <h3>Free</h3><div class="amt">$0</div>
-            <ul><li>Unlimited tasks and five-minute starts</li><li>One buddy, private sharing</li><li>Quick first steps for any task</li><li>5 AI first steps a day with a free account</li></ul>
-            <a href="#/now" class="btn btn-ghost">Start free</a>
+          <div class="price reveal">
+            <h3>Free</h3><p class="amt">$0</p>
+            <ul class="checks"><li>Unlimited tasks and five-minute starts</li><li>One buddy, private by default</li><li>Your town grows with every start</li><li>5 AI actions a day with a free account</li></ul>
+            <a class="btn btn-ghost wide" href="/app/">Open App Demo</a>
           </div>
-          <div class="price hl">
-            <h3>Lumio Plus</h3><div class="amt">$6.99 <small>/ month</small></div>
-            <ul><li>100 AI actions a day (fair use)</li><li>Make it smaller and try another step, as often as you need</li><li>The browser extension when it ships</li><li>Cancel anytime</li></ul>
-            <button type="button" class="btn btn-coral" data-buy>Get Lumio Plus</button>
+          <div class="price plus reveal">
+            <h3>Lumio Plus</h3><p class="amt">$6.99 <small>/ month</small></p>
+            <p class="promise">Never get stuck on a step again.</p>
+            <ul class="checks"><li>Make it smaller or try another step, as often as you need (100 AI actions a day)</li><li>Plan a whole day from one brain dump or a screenshot</li><li>Everything in Free</li><li>Cancel anytime</li></ul>
+            <a class="btn btn-primary wide" href="/app/#account">Get Lumio Plus</a>
           </div>
         </div>
-        <div class="stripe-note glass">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="3"/><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none"/></svg>
-          <div><b>Secure checkout by Stripe</b><span>Payment happens on Stripe's own page. We never see or store your card. Want to see it? Open the demo account and press <b>Open Stripe checkout</b>.</span></div>
-          <button type="button" class="btn btn-ghost btn-sm" data-demo data-demo-next="account">See the checkout</button>
+        <div class="stripe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+          <p><b>Secure checkout by Stripe.</b> Payment happens on Stripe's own page; we never see your card. Want to look? The demo account can open the real checkout (test mode, card 4242 4242 4242 4242).</p>
+          <a class="btn btn-soft" href="/app/?demo=1#account">See the checkout</a>
         </div>
       </div>
     </section>
 
-    <section class="section" id="faq" aria-labelledby="faq-title">
-      <div class="container narrow">
-        <div class="section-head"><span class="kicker">FAQ</span><h2 id="faq-title">Questions</h2></div>
+    <!-- STORIES (labeled samples until real beta quotes) -->
+    <section class="sec alt" aria-labelledby="storyTitle">
+      <div class="wrap">
+        <div class="sec-head"><p class="eyebrow">Student stories</p><h2 id="storyTitle">Small starts, real momentum.</h2></div>
+        <div class="stories">
+          <figure class="reveal"><blockquote>"I'd been avoiding my lab report for three days. Lumio said: open the doc and type the title. Forty minutes later the methods section was done."</blockquote><figcaption><span class="av">P</span><span><b>Priya</b>Junior · Biology</span></figcaption></figure>
+          <figure class="reveal"><blockquote>"My roommate is my buddy. Seeing that he saw me show up at 11pm is weirdly the thing that keeps me going. He never sees what I'm doing."</blockquote><figcaption><span class="av b2">M</span><span><b>Marcus</b>Sophomore · Computer Science</span></figcaption></figure>
+          <figure class="reveal"><blockquote>"Every planner made me feel worse when I fell behind. Here nothing breaks if I miss a day. I just pick one thing and start again."</blockquote><figcaption><span class="av b3">A</span><span><b>Aisha</b>Senior · Psychology</span></figcaption></figure>
+        </div>
+        <p class="fine center">Sample stories written to show how Lumio is meant to be used. Real quotes from beta testers will replace them.</p>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="sec" id="faq" aria-labelledby="faqTitle">
+      <div class="wrap narrow">
+        <div class="sec-head"><p class="eyebrow">FAQ</p><h2 id="faqTitle">Questions</h2></div>
         <div class="faq">
-          <details><summary>What exactly does my buddy see?</summary><p>Only that you started a session (if you turn sharing on), that you're focusing right now, and a simple "showed up today." Never your task, steps, notes, reflections or AI text. Using AI sends the requested task or step to our server and Claude. You can pause sharing, go solo or disconnect at any time.</p></details>
-          <details><summary>Do I need a buddy?</summary><p>No. Lumio works fully on your own. A buddy is a nice extra, never a requirement, and they never need to be online.</p></details>
-          <details><summary>Will my buddy spam me?</summary><p>They can send one gentle "Still there? You've got this." at most every 30 minutes, and you can turn encouragement off completely.</p></details>
-          <details><summary>What happens when I miss something?</summary><p>Nothing moves on its own. Missed items wait for you to choose: it happened, do 5 minutes now, move it, or drop it. Every change has an Undo.</p></details>
-          <details><summary>What's stored, and where?</summary><p><b>On your device:</b> tasks, steps, sessions and reflections. <b>On our servers (with an account):</b> email, hashed password, plan, first name, sharing settings, whether you're focusing (only while sharing with a buddy), anonymous usage counts, and tasks if you choose to back them up. <b>Sent to Anthropic (Claude):</b> the text or attachment you submit for AI help. See the <a href="privacy.html">privacy page</a>.</p></details>
-          <details><summary>Does Lumio block apps?</summary><p>No. It's a website, so it can't see or block other apps. A browser extension is in development and will only act on sites you choose.</p></details>
-          <details><summary>What happened to ClinicGuard?</summary><p>Lumio is the new name for ClinicGuard Personal. The old tools are kept in <a href="legacy/">Labs</a>.</p></details>
+          <details><summary>Is there a mobile app?</summary><p>Not in the App Store or Google Play yet. The app demo runs in your browser and works like an app on your phone. You can add it to your home screen.</p></details>
+          <details><summary>What exactly does my buddy see?</summary><p>Only that you started a session (if you turn sharing on), that you're focusing right now, and a simple "showed up today." Never your tasks, steps, notes or AI text. You can stop sharing or disconnect any time.</p></details>
+          <details><summary>Do I need a buddy?</summary><p>No. Lumio works fully on your own. A buddy is a nice extra, never a requirement.</p></details>
+          <details><summary>What's stored, and where?</summary><p><b>On your device:</b> your tasks, steps and focus history. <b>On our servers (with an account):</b> email, hashed password, plan, first name, sharing settings and whether you're focusing (only while sharing). <b>Sent to Anthropic (Claude):</b> the text or file you submit for AI help. See the <a href="privacy.html">privacy page</a>.</p></details>
+          <details><summary>Does Lumio block apps?</summary><p>No. It can't see or block other apps. A browser extension is in development.</p></details>
+          <details><summary>What happened to ClinicGuard?</summary><p>Lumio started as ClinicGuard Personal. The old tools are kept in <a href="legacy/">Labs</a>.</p></details>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <div class="container narrow cta glass">
+    <section class="sec final">
+      <div class="wrap narrow center">
         <h2>What's one thing you want to start?</h2>
-        <p class="muted">You don't have to finish everything. Just take the first step.</p>
-        <a href="#/now" class="btn btn-primary btn-lg">Help me begin</a>
+        <p class="lead">You don't have to finish everything. Just take the first step.</p>
+        <a class="btn btn-primary btn-xl" href="/app/">Open App Demo</a>
       </div>
     </section>
-    <footer class="footer">
-      <div class="container foot">
-        <span>© 2026 Lumio · formerly ClinicGuard Personal · a Penn State student startup</span>
-        <span><a href="privacy.html">Privacy</a> · <a href="legacy/">Labs</a></span>
-      </div>
-    </footer>
-  </div>
-
-  <!-- ===================== APP: START ===================== -->
-  <section class="view app" data-view="now" hidden aria-labelledby="nowTitle">
-    <div class="container app-wrap">
-      <section class="live-stage" aria-labelledby="nowTitle">
-        <div class="live-brief">
-          <div class="live-eyebrow"><span id="greet"></span><time id="liveDate"></time></div>
-          <h1 id="nowTitle">Lumio <em>Live</em></h1>
-          <div class="live-recommendation">
-            <p class="live-eyebrow">Your next move</p>
-            <h2 id="liveTask"></h2>
-            <p id="liveWhy"></p>
-            <button type="button" class="btn" id="liveStart">Start focus</button>
-            <a href="#brainStudio" class="live-text-link" id="liveCapture">Capture a task</a>
-          </div>
-        </div>
-        <div class="live-instrument">
-          <div class="live-dial" aria-hidden="true"><div><strong id="liveMinutes"></strong><span>MIN WINDOW</span></div></div>
-          <p id="liveWindow"></p>
-          <label for="liveBudget">Time you can give</label>
-          <select id="liveBudget" class="input"><option value="5">5 minutes</option><option value="15" selected>15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select>
-        </div>
-      </section>
-
-      <!-- Moment B: one clear first step -->
-      <div class="card first glass" id="planCard" hidden aria-live="polite">
-        <div class="first-top">
-          <span class="kicker" id="firstKick">Let's make starting easy.</span>
-          <span class="badge" id="planBadge"></span>
-        </div>
-        <label for="planTitle" class="sr-only">Task</label>
-        <input class="plan-title" id="planTitle" maxlength="80" />
-        <div class="first-step" id="firstStepWrap">
-          <p class="first-text" id="firstText"></p>
-          <textarea class="input first-edit" id="firstEdit" rows="2" maxlength="140" hidden aria-label="Edit this step"></textarea>
-          <span class="first-meta" id="firstMeta">⏱ about 5 minutes</span>
-        </div>
-        <div class="skeleton" id="firstSkel" hidden aria-label="Finding a first step"><i></i><i></i><i class="short"></i></div>
-        <button class="btn btn-primary btn-lg btn-start" id="startBtn">Start now</button>
-        <div class="first-actions">
-          <button type="button" class="pill-btn" id="smallerBtn">Make it smaller</button>
-          <button type="button" class="pill-btn" id="anotherBtn">Try another step</button>
-          <button type="button" class="pill-btn" id="editBtn">Edit this step</button>
-        </div>
-        <details class="whole" id="wholePlan">
-          <summary>See the whole plan <span id="stepCount"></span></summary>
-          <div class="when-row">
-            <label class="when"><span aria-hidden="true">⏰</span><span class="sr-only">Time</span><input type="datetime-local" id="planWhen"></label>
-            <button type="button" class="link-btn" id="clearWhen">No time</button>
-          </div>
-          <p class="plan-tip" id="planTip"></p>
-          <ol class="steps" id="planSteps"></ol>
-          <div class="plan-foot">
-            <button type="button" class="link-btn" id="addStep">+ Add a step</button>
-            <button type="button" class="link-btn quiet" id="dropBtn">Drop this task</button>
-          </div>
-        </details>
-      </div>
-
-      <section class="brain-studio" id="brainStudio" aria-labelledby="brainTitle">
-        <header class="studio-header">
-          <span>Lumio AI / Brain Dump</span>
-          <h2 id="brainTitle">Get it out of<br>your head.</h2>
-          <p>Drop everything on your mind here. Lumio will pull out tasks, estimate the time, and suggest where to start.</p>
-        </header>
-        <form id="brainForm">
-          <label for="brainText">What do you need to get done?</label>
-          <textarea class="input" id="brainText" maxlength="2000" rows="4" placeholder="I have an essay due Friday, need to email my advisor, and I haven’t started studying…"></textarea>
-          <div class="brain-input-tools">
-            <button type="button" id="brainSample">Try an example</button>
-            <button type="button" id="brainVoice" aria-pressed="false" hidden title="Uses your browser’s speech service">Dictate</button>
-            <output id="brainCount" for="brainText">0 / 2,000</output>
-          </div>
-          <div class="brain-controls"><div><label for="brainTime">Time available</label>
-          <select class="input" id="brainTime">
-            <option value="30">30 minutes</option><option value="60">1 hour</option>
-            <option value="120">2 hours</option><option value="240">4 hours</option>
-          </select>
-          </div><div><label for="brainEnergy">Energy</label>
-          <select class="input" id="brainEnergy">
-            <option value="low">Low</option><option value="normal" selected>Typical</option><option value="high">High</option>
-          </select>
-          </div></div>
-          <div class="choices"><button class="btn btn-primary" type="submit" id="brainAi">Organize with Lumio AI</button>
-          <button class="btn btn-ghost" type="button" id="brainQuick">Draft on this device</button></div>
-        </form>
-        <p id="brainStatus" role="status"></p>
-        <div id="brainReview" hidden>
-          <h3>Your draft</h3><p id="brainContext"></p><p>Pick what belongs on Today. You can edit the task and its first step.</p>
-          <ol id="brainDraft"></ol>
-          <button class="btn btn-primary" id="brainApply" type="button">Add selected tasks</button>
-          <button class="btn btn-ghost" id="brainStart" type="button">Add and start focus</button>
-        </div>
-      </section>
-
-      <form id="askForm" class="composer glass rise d1" autocomplete="off">
-        <label for="askInput" class="sr-only">What's on your mind?</label>
-        <textarea class="input" id="askInput" rows="1" maxlength="300" placeholder="What's on your mind?" enterkeyhint="go"></textarea>
-        <div class="composer-row">
-          <button type="button" class="link-btn" id="knowBtn" aria-expanded="false">I already know my first step</button>
-          <button class="btn btn-primary" type="submit" id="askBtn">Help me begin</button>
-        </div>
-        <div class="know" id="knowBox" hidden>
-          <label for="knowInput" class="sr-only">Your first step</label>
-          <input class="input" id="knowInput" maxlength="140" placeholder="My first step is…" />
-          <button type="button" class="btn btn-ghost" id="knowGo">Start now</button>
-        </div>
-      </form>
-      <div class="chips rise d2" id="firstRun">
-        <button type="button" class="chip" data-ask="Study for my exam">Study for my exam</button>
-        <button type="button" class="chip" data-ask="Clean my room">Clean my room</button>
-        <button type="button" class="chip" data-ask="Start my assignment">Start my assignment</button>
-        <button type="button" class="chip" data-ask="Reply to an important email">Reply to an email</button>
-        <button type="button" class="chip" data-ask="Work on my project">Work on my project</button>
-      </div>
-      <p class="ask-note" id="askNote"></p>
-
-      <a href="#/together" class="buddy-strip glass" id="buddyStrip" hidden></a>
-      <button type="button" class="upnext" id="upNext" hidden></button>
-
-      <details class="card today-tool" id="rescueTool">
-        <summary>I'm stuck</summary>
-        <label for="rescueReason">What's getting in the way?</label>
-        <select class="input" id="rescueReason">
-          <option value="overwhelmed">Too much to do</option>
-          <option value="tired">Low energy</option>
-          <option value="distracted">Distractions</option>
-          <option value="unclear">Unsure where to start</option>
-          <option value="alone">I'd like company</option>
-        </select>
-        <p id="rescueAdvice" aria-live="polite"></p>
-        <button class="btn btn-primary" type="button" id="rescueStart">Start five minutes</button>
-        <a class="btn btn-ghost" href="#/together" id="rescueBuddy" hidden>Open Together</a>
-      </details>
-
-
-
-      <details class="card today-tool">
-        <summary>Adjust my remaining day</summary>
-        <p>Use your available time and energy above to make a new schedule for unfinished tasks.</p>
-        <button class="btn btn-ghost" type="button" id="scheduleDraft">Preview schedule</button>
-        <p id="scheduleStatus" role="status"></p>
-        <ol id="scheduleReview"></ol>
-        <button class="btn btn-primary" type="button" id="scheduleApply" hidden>Apply this schedule</button>
-      </details>
-
-      <details class="card today-tool">
-        <summary>Use a document or screenshot</summary>
-        <label for="brainFile">Choose a plain-text document (up to 16 KB)</label>
-        <input type="file" class="input" id="brainFile" accept=".txt,text/plain">
-        <p class="muted">The first 2,000 characters go into Brain Dump for your review.</p>
-        <label for="brainAttachment">Or choose a PNG, JPEG, or PDF (up to 650 KB)</label>
-        <input type="file" class="input" id="brainAttachment" accept="image/png,image/jpeg,application/pdf">
-        <p class="muted">Choosing Extract sends this file to Claude. Review the extracted tasks and confirm any deadlines yourself.</p>
-        <button class="btn btn-ghost" type="button" id="extractAttachment">Extract with Claude</button>
-        <p id="brainFileStatus" role="status"></p>
-      </details>
-      <button class="btn btn-ghost" type="button" id="exportSchedule">Export today's scheduled tasks to calendar</button>
-
-      <div class="card missed" id="missedCard" hidden>
-        <h2>Missed <span class="count" id="missedCount"></span></h2>
-        <p class="muted small">Nothing was moved for you. Pick what happens next.</p>
-        <ul id="missedList"></ul>
-      </div>
-
-      <div class="card list glass" id="listCard" hidden>
-        <h2>Recently <span class="hint" id="listHint">Drag ⋮⋮ to reorder</span></h2>
-        <ul id="taskList" class="tasks"></ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== TOGETHER ===================== -->
-  <section class="view app" data-view="together" hidden aria-labelledby="togTitle">
-    <div class="container app-wrap">
-      <div class="now-head rise">
-        <span class="greet">Lumio Together</span>
-        <h1 id="togTitle">Better Together</h1>
-        <p class="sub">Some things are easier with someone beside you.</p>
-      </div>
-
-      <div class="card glass" id="togLogin" hidden>
-        <h2>One trusted person. Zero pressure.</h2>
-        <p class="muted">Create a free account to invite a buddy. They'll only ever see that you showed up, never what you're working on.</p>
-        <div class="row"><a href="#/account" class="btn btn-primary" id="togLoginBtn">Create a free account</a></div>
-      </div>
-
-      <div class="card glass" id="togLoading"><div class="skeleton"><i></i><i class="short"></i></div></div>
-
-      <div id="togMain" hidden>
-        <p class="card" id="togDemo" hidden>Log out of the classroom demo and use your own account to invite a buddy.</p>
-        <div class="card glass" id="nameCard" hidden>
-          <h2>What should your buddy call you?</h2>
-          <form id="nameForm" class="inline-form">
-            <label for="nameInput" class="sr-only">First name or nickname</label>
-            <input class="input" id="nameInput" maxlength="30" placeholder="First name or nickname" autocomplete="given-name" />
-            <button class="btn btn-primary" type="submit">Save</button>
-          </form>
-        </div>
-
-        <div class="card glass buddy-card" id="buddyCard" hidden>
-          <div class="bc-head">
-            <span class="av big" id="buddyAv">S</span>
-            <div><h2 id="buddyName">Sam</h2><p class="bc-status" id="buddyStatus"></p></div>
-          </div>
-          <div class="bc-actions">
-            <button class="btn btn-primary" id="togetherBtn">Start together</button>
-            <button class="btn btn-ghost" id="nudgeBtn">Send encouragement</button>
-            <button class="btn btn-ghost" id="ackBtn" hidden>I saw you show up 💜</button>
-          </div>
-          <p class="muted small" id="nudgeNote"></p>
-        </div>
-
-        <details class="card today-tool" id="circleTools" hidden>
-          <summary>Private focus circles</summary>
-          <p>Share a five-minute countdown with people you invite. Circle members see the circle name, member count, and timer.</p>
-          <form id="circleCreate">
-            <label for="circleName">New circle name</label>
-            <input class="input" id="circleName" minlength="2" maxlength="40" required>
-            <button class="btn btn-primary" type="submit">Create circle</button>
-          </form>
-          <form id="circleJoin">
-            <label for="circleCode">Invite code</label>
-            <input class="input" id="circleCode" maxlength="32" required autocomplete="off">
-            <button class="btn btn-ghost" type="submit">Join circle</button>
-          </form>
-          <label id="circleShare" hidden>Share this code privately
-            <input class="input" id="circleInvite" readonly>
-          </label>
-          <p id="circleStatus" role="status"></p>
-          <ul id="circleList" class="circle-list"></ul>
-        </details>
-        <div class="card glass" id="inviteCard" hidden>
-          <h2>Invite someone you trust</h2>
-          <p class="muted">A friend, sibling, roommate or partner. One person, private link, no pressure.</p>
-          <div id="inviteIdle"><button class="btn btn-primary" id="inviteBtn">Create a private invite link</button></div>
-          <div id="inviteReady" hidden>
-            <div class="linkbox"><input class="input" id="inviteUrl" readonly aria-label="Invite link" /><button class="btn btn-ghost" id="copyBtn">Copy</button></div>
-            <div class="row"><button class="btn btn-primary" id="shareBtn">Share…</button><button class="btn btn-ghost" id="revokeBtn">Cancel invite</button></div>
-            <p class="muted small" id="inviteNote">Only someone with this link can join. It works once and expires in 7 days.</p>
-          </div>
-          <div id="invitePending" hidden>
-            <p class="pending"><i class="pulse"></i>Invite waiting to be accepted</p>
-            <div class="row"><button class="btn btn-ghost" id="newLinkBtn">Make a new link</button><button class="btn btn-ghost" id="revokeBtn2">Cancel invite</button></div>
-          </div>
-        </div>
-
-        <div class="card glass" id="prefsCard" hidden>
-          <h2>Your sharing</h2>
-          <label class="switch"><input type="checkbox" id="shareToggle"><span class="track"><i></i></span><span class="sw-text"><b>Let <span class="bn">my buddy</span> see when I start</b><small>Only "started" and "focusing now". Never what.</small></span></label>
-          <label class="switch"><input type="checkbox" id="nudgeToggle"><span class="track"><i></i></span><span class="sw-text"><b>Allow encouragement</b><small>At most one gentle message every 30 minutes.</small></span></label>
-          <div class="row">
-            <button class="btn btn-ghost" id="soloBtn">Go solo for now</button>
-            <button class="btn btn-ghost danger" id="disconnectBtn" hidden>Disconnect</button><button class="btn btn-ghost" id="joinLiveFocus" type="button" hidden>Join current focus</button>
-          <button class="btn btn-ghost danger" id="blockBuddy" type="button">Block buddy</button>
-          </div>
-        </div>
-
-        <div class="card glass privacy-card">
-          <div class="sees compact">
-            <div class="see yes"><h3>Your buddy can see</h3><ul><li>That you started, if you share</li><li>That you're focusing now</li><li>"Showed up today"</li></ul></div>
-            <div class="see no"><h3>Never</h3><ul><li>Your task or steps</li><li>Notes and reflections</li><li>AI conversations</li><li>Your history</li></ul></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== JOIN (invite link) ===================== -->
-  <section class="view app" data-view="join" hidden aria-labelledby="joinTitle">
-    <div class="container app-wrap">
-      <div class="card glass join-card">
-        <div class="join-orb" aria-hidden="true"><span class="av big" id="joinAv">?</span></div>
-        <h1 id="joinTitle">Checking your invite…</h1>
-        <p class="muted" id="joinSub"></p>
-        <div id="joinBody" hidden>
-          <div class="sees compact">
-            <div class="see yes"><h3>You'll be able to see</h3><ul><li>When <span class="jn">they</span> start, if they share</li><li>That they showed up today</li></ul></div>
-            <div class="see no"><h3>Nobody sees</h3><ul><li>Anyone's tasks or steps</li><li>Notes, reflections, AI text</li></ul></div>
-          </div>
-          <div id="joinNeedLogin" hidden>
-            <p class="muted">You'll need a free account to accept. It takes 20 seconds.</p>
-            <a href="#/account" class="btn btn-primary btn-lg full" id="joinLogin">Create account to accept</a>
-          </div>
-          <form id="joinForm" hidden>
-            <label class="fld"><span>What should they call you?</span><input class="input" id="joinName" maxlength="30" placeholder="First name or nickname" autocomplete="given-name"></label>
-            <label class="switch"><input type="checkbox" id="joinShare"><span class="track"><i></i></span><span class="sw-text"><b>Let <span class="jn">them</span> see when I start too</b><small>Optional. You can change it anytime.</small></span></label>
-            <button class="btn btn-primary btn-lg full" type="submit" id="joinAccept">Accept invite</button>
-            <p class="form-msg" id="joinMsg" role="alert"></p>
-          </form>
-          <div class="row center"><button class="link-btn" id="joinDecline">Decline</button><a class="link-btn quiet" href="#/now">Maybe later</a></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="view app" data-view="world" hidden aria-labelledby="worldTitle">
-    <div class="container world-wrap">
-      <header class="world-heading">
-        <div><span class="kicker">Lumio World</span><h1 id="worldTitle">The Night Atlas</h1></div>
-        <p>A star for each day you begin. Select one to revisit that day.</p>
-      </header>
-      <div class="world-layout">
-        <div class="world-sky" id="worldSky" aria-label="Interactive star map">
-          <div class="world-grid" aria-hidden="true"></div>
-          <div class="world-orbit" aria-hidden="true"></div>
-          <div class="world-planet" aria-hidden="true"></div>
-          <div id="worldStars"></div>
-          <div class="world-map-label"><strong id="worldPlanetName">Lavender</strong><span id="worldCount"></span></div>
-        </div>
-        <aside class="world-console" aria-label="Atlas controls">
-          <div class="world-entry"><span class="kicker">Observation log</span><h2 id="worldEntryTitle">Your sky is waiting</h2><p id="worldNote" role="status"></p></div>
-          <div class="world-paging"><button type="button" id="worldPrev" aria-label="Earlier stars">‹</button><span id="worldPage"></span><button type="button" id="worldNext" aria-label="Later stars">›</button></div>
-          <div class="world-palette" role="group" aria-label="Planet color">
-            <button type="button" data-planet="violet" aria-pressed="true"><i></i>Lavender</button>
-            <button type="button" data-planet="blue" aria-pressed="false"><i></i>Sky blue</button>
-            <button type="button" data-planet="gold" aria-pressed="false"><i></i>Warm gold</button>
-          </div>
-          <a href="#/now" class="btn btn-primary">Start a focus session</a>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== PROGRESS ===================== -->
-  <section class="view app" data-view="progress" hidden aria-labelledby="progTitle">
-    <div class="container app-wrap">
-      <div class="now-head rise">
-        <span class="greet">Evidence of effort</span>
-        <h1 id="progTitle">Your beginnings</h1>
-        <p class="sub">No streaks. No scores. Just proof that you keep showing up.</p>
-      </div>
-      <div class="card glass prog-lines" id="progLines"></div>
-      <div class="card glass">
-        <h2>The last four weeks</h2>
-        <div class="constellation" id="constellation" role="img" aria-label="Days you started something in the last four weeks"></div>
-        <p class="muted small">Each light is a day you started something. Brighter means more beginnings.</p>
-      </div>
-      <div class="card" id="personalInsight" hidden>
-        <h2>Your recent focus pattern</h2>
-        <p id="personalInsightText"></p>
-        <a href="#/account" class="btn btn-ghost">Edit personal preferences</a>
-      </div>
-      <div class="card glass" id="proudCard" hidden><h2>Things you're proud of</h2><ul class="proud" id="proudList"></ul></div>
-      <div class="card glass" id="reflCard" hidden><h2>What helped you start</h2><ul class="refl" id="reflList"></ul></div>
-      <div class="card glass">
-        <h2>A gentle daily reminder</h2>
-        <p class="muted">Adds one quiet reminder to your own calendar app. We don't send notifications or emails.</p>
-        <form class="inline-form" id="remindForm">
-          <label for="remindTime" class="sr-only">Reminder time</label>
-          <input class="input" type="time" id="remindTime" value="19:00" />
-          <button class="btn btn-ghost" type="submit">Add to my calendar</button>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== ACCOUNT ===================== -->
-  <section class="view app" data-view="account" hidden>
-    <div class="container app-wrap">
-      <div class="card glass acct">
-        <div id="authBox">
-          <span class="kicker">Your account</span>
-          <h1 id="authTitle">Create your free account</h1>
-          <p class="muted">Adds AI first steps and lets you invite a buddy. Your account holds only your email, your plan and your sharing choices. Your tasks stay on this device.</p>
-          <div class="seg" role="tablist" aria-label="Account">
-            <button type="button" role="tab" data-mode="login" aria-selected="true" class="on">Log in</button>
-            <button type="button" role="tab" data-mode="signup" aria-selected="false">Create account</button>
-          </div>
-          <div class="demo-login">
-            <div><b>Just looking around?</b><span>Demo account: demo@demo.com · password123!</span></div>
-            <button type="button" class="btn btn-ghost btn-sm" data-demo>Use the demo account</button>
-          </div>
-          <form id="authForm" novalidate>
-            <label class="fld"><span>Email</span><input class="input" type="email" id="authEmail" autocomplete="email" placeholder="you@school.edu" required></label>
-            <label class="fld"><span>Password</span><input class="input" type="password" id="authPw" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8"></label>
-            <button class="btn btn-primary btn-lg full" type="submit" id="authBtn">Create free account</button>
-            <p class="form-msg" id="authMsg" role="alert" aria-live="polite"></p>
-          </form>
-        </div>
-        <div id="acctBox" hidden>
-          <span class="kicker">Your account</span>
-          <h1 class="acct-email">Hi, <span id="acctEmail"></span></h1>
-          <div class="acct-grid">
-            <div class="acct-stat"><span>Plan</span><b id="acctPlan">Free</b></div>
-            <div class="acct-stat"><span>AI actions today</span><b id="acctAi">5 left</b></div>
-          </div>
-          <div class="upgrade" id="acctUpgrade">
-            <div><b>Lumio Plus · $6.99/month</b><span>100 AI actions a day and the browser extension when it ships. Cancel anytime.</span></div>
-            <button class="btn btn-coral" type="button" data-buy>Upgrade with Stripe</button>
-          </div>
-          <p class="paid" id="acctPaid" hidden>✅ You're on Lumio Plus. Thank you for backing a student startup!</p>
-          <div class="upgrade" id="demoCheckout" hidden>
-            <div><b>See the Stripe checkout</b><span>The demo account already has full access. This opens the real Stripe page for the $6.99/month plan. It's in test mode, so use card 4242 4242 4242 4242, any future date and any CVC. No real money moves.</span></div>
-            <button class="btn btn-coral" type="button" data-buy>Open Stripe checkout</button>
-          </div>
-          <div class="row"><a href="#/now" class="btn btn-primary">Open the app</a><button class="btn btn-ghost" type="button" id="logoutBtn">Log out</button></div>
-        </div>
-      </div>
-
-      <details class="card today-tool">
-        <summary>Personal preferences</summary>
-        <form id="preferenceForm">
-          <label><input type="checkbox" id="preferencesEnabled"> Use saved preferences on this device</label>
-          <label for="focusPreference">Default focus time</label>
-          <select id="focusPreference" class="input"><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="25">25 minutes</option></select>
-          <label for="energyPreference">Usual planning energy</label>
-          <select id="energyPreference" class="input"><option value="low">Low</option><option value="normal">Typical</option><option value="high">High</option></select>
-          <div class="choices"><button class="btn btn-primary" type="submit">Save preferences</button><button class="btn btn-ghost" type="button" id="clearPreferences">Delete preferences</button></div>
-        </form>
-        <p id="preferenceStatus" role="status"></p>
-      </details>
-
-      <div class="card glass data">
-        <h2>Your data</h2>
-        <table class="ledger"><tbody id="ledger"></tbody></table>
-        <div class="row">
-          <button class="btn btn-ghost" type="button" id="exportBtn">Export my data</button>
-          <button class="btn btn-ghost danger" type="button" id="wipeBtn">Erase data on this device</button>
-        </div>
-        <details class="today-tool" id="taskBackup">
-          <summary>Task backup across devices</summary>
-          <p>Save tasks and steps to your Lumio account. Restoring replaces the task list on this device. Sessions and reflections stay on this device.</p>
-          <div class="choices">
-            <button type="button" class="btn btn-ghost" id="backupCheck">Check backup</button>
-            <button type="button" class="btn btn-ghost" id="backupSave" disabled>Save this device's tasks</button>
-            <button type="button" class="btn btn-ghost" id="backupRestore" disabled>Restore saved tasks</button>
-            <button type="button" class="btn btn-ghost" id="backupDelete" disabled>Delete saved backup</button>
-          </div>
-          <p id="backupStatus" role="status"></p>
-        </details>
-        <details class="delete" id="deleteBox" hidden>
-          <summary>Delete my account</summary>
-          <form id="deleteForm" novalidate>
-            <p class="muted">This permanently deletes your account and buddy connection from our database. Tasks on this device are not touched.</p>
-            <label class="fld"><span>Confirm your password</span><input class="input" type="password" id="deletePw" autocomplete="current-password" required></label>
-            <button class="btn btn-ghost danger" type="submit">Delete my account forever</button>
-            <p class="form-msg" id="deleteMsg" role="alert"></p>
-          </form>
-        </details>
-        <p class="muted small"><a href="privacy.html">Privacy</a> · <a href="legacy/">Labs (old ClinicGuard tools)</a></p>
-      </div>
-    </div>
-  </section>
   </main>
 
-  <!-- mobile thumb navigation -->
-  <nav class="bottom-tabs app-only" aria-label="App">
-    <a href="#/now" data-tab="now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Live</a>
-    <a href="#/together" data-tab="together"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M10.5 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5"/></svg>Together<i class="dot" id="tabDot2" hidden></i></a>
-    <a href="#/world" data-tab="world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="m4 16 16-8"/></svg>World</a>
-    <a href="#/progress" data-tab="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="16" r="1.6"/><circle cx="12" cy="10" r="1.6"/><circle cx="18" cy="6" r="1.6"/><path d="M6 16l6-6 6-4" opacity=".5"/></svg>Progress</a>
-    <a href="#/account" data-tab="account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>You</a>
-  </nav>
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <span>© 2026 Lumio · a Penn State student startup</span>
+      <span><a href="privacy.html">Privacy</a> · <a href="legacy/">Labs</a></span>
+    </div>
+  </footer>
 
-  <!-- ===================== FOCUS: THE FIVE-MINUTE START ===================== -->
-  <div class="focus" id="focus" role="dialog" aria-modal="true" aria-labelledby="focusTitle" hidden>
-    <div class="focus-sky" aria-hidden="true"></div>
-    <h2 id="focusTitle" class="sr-only">Focus session</h2>
-    <div class="focus-top">
-      <span class="witness" id="fWitness">Solo</span>
-      <button class="btn btn-quiet btn-sm" id="fEnd">End early</button>
-    </div>
-    <div class="focus-main" id="fMain">
-      <span class="f-task" id="fTask"></span>
-      <p class="f-step" id="fStep" aria-live="polite"></p>
-      <ol id="executionSteps" class="execution-steps" aria-label="Task steps"></ol>
-      <div class="orb" id="fRing" role="timer" aria-live="off">
-        <i class="orb-glow"></i><i class="orb-core"></i>
-        <svg class="orb-ring" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle class="arc" id="fArc" cx="100" cy="100" r="92"/></svg>
-        <span id="fTime">5:00</span>
-      </div>
-      <div class="f-controls">
-        <button class="btn btn-quiet" id="fPause" aria-label="Pause timer">Pause</button>
-        <button class="btn btn-light btn-lg" id="fDone">✓ Done with this step</button>
-      </div>
-      <div class="f-sub">
-        <label class="sr-only" for="fBlocker">What's blocking this step?</label>
-        <select id="fBlocker" class="input"><option value="">What’s blocking this step?</option><option value="unclear">The outcome is unclear</option><option value="large">The step feels too big</option><option value="missing">I’m missing something</option></select>
-        <button class="btn btn-quiet" id="fStuck">Adapt this step</button>
-        <button class="btn btn-quiet" id="fDistracted">I got distracted</button>
-      </div>
-      <p id="executionStatus" role="status"></p>
-      <span class="f-count" id="fCount"></span>
-      <div class="dots" id="fDots" aria-hidden="true"></div>
-      <p class="kbd-hint" aria-hidden="true"><kbd>Enter</kbd> done · <kbd>Space</kbd> pause · <kbd>S</kbd> stuck · <kbd>D</kbd> distracted · <kbd>Esc</kbd> end</p>
-    </div>
-    <div class="focus-panel" id="fRecover" hidden>
-      <h2 class="serif">Welcome back.</h2>
-      <p id="fRecoverText"></p>
-      <button class="btn btn-light btn-lg" id="fRestart">Restart with 5 minutes</button>
-      <div class="f-sub"><button class="btn btn-quiet" id="fKeep">Keep my timer going</button><button class="btn btn-quiet" id="fRecoverStop">Finish for now</button></div>
-    </div>
-    <!-- Moment E -->
-    <div class="focus-panel" id="fDoneP" hidden>
-      <div class="bloom" aria-hidden="true"><i></i><i></i><i></i></div>
-      <h2 class="serif" id="fDoneTitle">You started. That counts.</h2>
-      <p id="fDoneText"></p>
-      <dl class="completion-data"><div><dt>Time focused</dt><dd id="doneTime"></dd></div><div><dt>Steps this session</dt><dd id="doneSteps"></dd></div></dl>
-      <p id="doneNext"></p>
-      <button class="btn btn-light btn-lg" id="fKeepGoing">Keep going · 5 more min</button>
-      <div class="f-sub"><button class="btn btn-quiet" id="fBreak">Take a break</button><button class="btn btn-quiet" id="fFinish">Finish for now</button></div>
-      <form class="reflect" id="reflectForm" hidden>
-        <label for="reflectInput">What helped you start today? <small>(optional, private)</small></label>
-        <div class="inline-form"><input class="input" id="reflectInput" maxlength="200" placeholder="e.g. making the step tiny" /><button class="btn btn-quiet" type="submit">Save</button></div>
-        <button type="button" class="link-btn light" id="reflectSkip">Skip</button>
-      </form>
-    </div>
+  <div class="sticky-cta" id="stickyCta" hidden>
+    <a class="btn btn-primary wide" href="/app/">Open App Demo</a>
   </div>
-
-  <!-- Moment A: first launch -->
-  <div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
-    <div class="intro-card glass">
-      <div class="intro-slides">
-        <div class="slide on"><span class="intro-ico">🌱</span><h2 id="introTitle" class="serif">Starting is the hardest part.</h2><p>Live helps you choose a next move, then work through it one step at a time.</p></div>
-        <div class="slide"><span class="intro-ico">✨</span><h2 class="serif">Big task in. Tiny step out.</h2><p>Tell us what feels heavy. We'll find something you can do in five minutes.</p></div>
-        <div class="slide"><span class="intro-ico">💜</span><h2 class="serif">Better together, if you want.</h2><p>Invite one person you trust to see that you showed up. Never what you're working on.</p></div>
-      </div>
-      <div class="intro-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-      <div class="row center"><button class="btn btn-primary btn-lg" id="introNext">Next</button></div>
-      <button class="link-btn quiet" id="introSkip">Skip</button>
-    </div>
-  </div>
-
-  <!-- Moment D: someone saw you -->
-  <div class="seen" id="seenMoment" hidden role="status" aria-live="polite">
-    <div class="seen-card glass">
-      <div class="seen-glow" aria-hidden="true"></div>
-      <p class="serif" id="seenTitle">Someone saw you show up today.</p>
-      <p class="muted" id="seenFrom">Sam</p>
-      <div class="row center" id="seenActions"><button class="btn btn-primary" id="seenOk">Thank you</button></div>
-    </div>
-  </div>
-
-  <!-- AI consent -->
-  <div class="modal-backdrop" id="aiConsent" hidden>
-    <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
-      <h2 id="consentTitle">Quick heads-up before AI</h2>
-      <p>To find your first step, we send <b>only what you typed</b> to Claude, an AI by Anthropic. Your other tasks and history are never sent, and we don't store what you send.</p>
-      <label class="remember"><input type="checkbox" id="aiRemember" checked> Don't ask again on this device</label>
-      <div class="row"><button class="btn btn-primary" id="aiAgree">OK, continue</button><button class="btn btn-ghost" id="aiCancel">Use quick steps instead</button></div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button type="button" id="toastAction" hidden></button><i class="toast-bar" id="toastBar"></i></div>
-  <div class="burst" id="burst" aria-hidden="true"></div>
-  <script src="when.js"></script>
-  <script src="planning.js"></script>
-  <script src="app.js"></script>
+  <script src="app/district.js" defer></script>
 </body>
 </html>

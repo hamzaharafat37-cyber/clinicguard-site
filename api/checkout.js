@@ -47,8 +47,9 @@ module.exports = async function handler(req, res) {
         'metadata[user_id]': String(user.id),
         'subscription_data[metadata][user_id]': String(user.id),
         // The app demo at /demo/ asks to come back to itself; anything else returns to the main app.
-        success_url: L.body(req).from === 'demo' ? `${origin}/demo/?checkout=success&session_id={CHECKOUT_SESSION_ID}#progress` : `${origin}/?checkout=success&session_id={CHECKOUT_SESSION_ID}#/account`,
-        cancel_url: L.body(req).from === 'demo' ? `${origin}/demo/?checkout=cancel#progress` : `${origin}/?checkout=cancel#/account`,
+        // Both the website and the app come back to the app, which confirms the payment.
+        success_url: `${origin}/app/?checkout=success&session_id={CHECKOUT_SESSION_ID}#progress`,
+        cancel_url: `${origin}/app/?checkout=cancel#progress`,
       });
       return res.status(200).json({ url: session.url });
     }

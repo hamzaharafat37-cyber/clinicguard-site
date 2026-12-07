@@ -147,7 +147,7 @@ module.exports = async function handler(req, res) {
       await L.q(`UPDATE buddy_invites SET status = 'revoked', responded_at = now() WHERE inviter_id = $1 AND status = 'pending'`, [me.id]);
       const token = crypto.randomBytes(24).toString('base64url');
       await L.q(`INSERT INTO buddy_invites (token_hash, inviter_id, expires_at) VALUES ($1, $2, now() + interval '${INVITE_DAYS} days')`, [L.sha(token), me.id]);
-      return res.status(200).json({ url: `${L.siteOrigin(req)}/#/join/${token}`, expiresInDays: INVITE_DAYS });
+      return res.status(200).json({ url: `${L.siteOrigin(req)}/app/#/join/${token}`, expiresInDays: INVITE_DAYS });
     }
 
     if (action === 'revoke') {

@@ -11,12 +11,13 @@ Penn State student startup and class project. Earlier names: ClinicGuard Persona
 - A demo account, `demo@demo.com` / `password123!`, with full paid access. `ensureSchema()` seeds it with plan `personal`.
 - Graders must be able to get in easily:
   - The login screen opens on "Log in", not sign-up.
-  - "Try the full demo" buttons (`data-demo`) log straight into the demo account.
+  - "Try the demo account" on the homepage (`/app/?demo=1`) and "Use the demo account" in the app log straight into the demo account.
   - Signing up with an existing email and the correct password just logs you in.
-  - The demo account can still open Stripe Checkout (the "Open Stripe checkout" box on the account page), so Stripe is visible even though the demo is already paid.
+  - The demo account can still open Stripe Checkout ("See the Stripe checkout" in the app's Account & settings sheet; the homepage links there), so Stripe is visible even though the demo is already paid.
 
 ## Stack
-- A static frontend: `index.html`, `styles.css`, `app.js` (hash router), `when.js` (time parsing, exposed as `window.ComebackWhen`), `sw.js` (network first, never caches `/api`).
+- Website: `index.html` + `home.css` + `home.js` (marketing only; redirects old `#/now`, `#/join/...` and `?checkout=` links to the app). `privacy.html` uses `home.css`.
+- App: `app/` (the only app). `/demo/` just redirects to `/app/`. `when.js` (time parsing, `window.ComebackWhen`) and `sw.js` (network first, never caches `/api`) are shared.
 - Vercel serverless functions in `/api`, written in CommonJS:
   - `_lib.js` holds the schema, auth helpers, the AI quota and `callClaude`.
   - `auth.js` handles login, signup, logout and account delete.
@@ -52,18 +53,20 @@ Stripe needs only the secret key. The publishable key isn't used, because checko
 - Never present mocked behavior as working backend functionality.
 - Keep the internal storage keys `comeback:v1`, `comeback:theme` and `comeback:join`, and the global `window.ComebackWhen`. Renaming them would wipe users' saved data.
 - `legacy/` and `msp*` hold the old ClinicGuard site and are kept for reference.
-- Design: one-finger friendly on mobile (bottom tabs, big tap targets) and works well with a mouse. Dark mode uses `[data-theme]`.
+- Design: calm-modern, one-finger friendly on mobile (bottom tabs, 44px+ tap targets, key actions in the bottom half) and good with a mouse. Light only for now; dark mode is a later step.
 - Hamzah prefers short, direct, step-by-step explanations.
 
-## App demo (/demo/)
-- `demo/` is the mobile-first Lumio app that matches the approved design (Today, Planner, Together, Progress, plus a full-screen Focus). The homepage's "Open App Demo" buttons link here.
-- On desktop it renders inside a phone frame; at 600px wide or less it fills the screen like a native app.
-- Files: `demo/index.html` (markup plus icon sprite), `demo/app.css` (design tokens), `demo/app.js` (all logic), `demo/district.js` (isometric district SVG), `demo/art/*.svg`, `demo/fonts/` (self-hosted Plus Jakarta Sans, OFL).
-- Where data lives:
-  - Tasks and focus history: on the device, in `localStorage` under `lumio:demo:v1`.
-  - Accounts, AI and the buddy: the real APIs (`/api/auth`, `/api/plan`, `/api/step`, `/api/together`, `/api/checkout` with `from: 'demo'`).
-- Honesty rules: sample tasks and the demo friends Maya, Leo and Jin are labeled as samples or demo data. Progress, district level and achievements come only from real sessions.
+## The app (/app/)
+- Tabs: Today, Planner, Together, Progress, plus a full-screen Focus. On desktop it shows inside a phone frame; at 600px wide or less it fills the screen.
+- Files: `app/index.html` (markup + icon sprite), `app/app.css` (tokens), `app/app.js` (all logic), `app/district.js` (isometric town SVG), `app/art/*.svg`, `app/fonts/` (self-hosted Plus Jakarta Sans, OFL).
+- Palette "Warm Lavender & Cream": cream `#FAF7F2` background, violet `#6B5B95` for buttons and active states, peach `#E8A87C` only for reward moments, lime `#C5F53D` only for the main Start actions. No red for missed things. Flat surfaces, no decorative gradients.
+- Data: tasks and focus history live on the device in `localStorage` under `lumio:demo:v1`. Old data from `comeback:v1` is imported once. Accounts, AI and the buddy use the real APIs.
+- Website handoffs: `/app/?q=<text>` runs the AI on that text, `/app/?demo=1` logs into the demo account, `/app/#account` opens the account sheet, and `/app/#/join/<token>` opens an invite.
+- Honesty: sample tasks and demo friends (Maya, Leo, Jin) are labeled. Progress, town level and achievements come only from real sessions.
 - Design review screenshots are in `design-review/`.
+
+## Next up
+The island: sparks earned for starting (daily cap), buildings to upgrade, a night sky with a star per start, and a buddy bridge (needs island progress stored on the server).
 
 ## Known gaps (not built yet)
 Password reset, automatic cross-device sync, push notifications, a browser extension, and staging verification of live integrations.

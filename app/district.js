@@ -77,7 +77,7 @@
     if (L >= 6) { add(11, tree(0.4, 6.4, .7, 1)); add(10.8, tree(3.6, 6.4, .75, 0)); }
     items.sort((a, b) => a[0] - b[0]).forEach(i => { s += i[1]; });
     if (L >= 7) s += '<g fill="#fff" opacity=".9"><circle cx="40" cy="30" r="1.4"/><circle cx="160" cy="20" r="1.2"/><circle cx="170" cy="60" r="1"/></g>';
-    return `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your district at level ${L}">${s}</svg>`;
+    return `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your town at level ${L}">${s}</svg>`;
   }
   const UNLOCKS = ['Cottage and trees', 'Café and street lamp', 'Library', 'Fountain park', 'Clock tower and lights', 'Orchard', 'Starry sky', 'Full district'];
   root.LumioDistrict = { svg, UNLOCKS };

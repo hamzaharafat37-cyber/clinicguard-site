@@ -2,14 +2,27 @@
   "name": "Lumio",
   "short_name": "Lumio",
   "description": "Start what you're avoiding. Come back when you drift.",
-  "start_url": "/#/now",
+  "start_url": "/app/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f8fd",
-  "theme_color": "#26346a",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
