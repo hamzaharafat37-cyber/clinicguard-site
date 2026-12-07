@@ -56,23 +56,24 @@
       document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     }
 
-    // Town illustration (same art as the app).
-    // Interactive 3D town: assembles itself when scrolled into view, then the slider lets visitors play.
+    // Interactive 3D island (same scene as the app). Assembles day by day when scrolled into view; the slider replays it.
     const townEl = document.getElementById('townArt');
-    if (townEl && window.LumioTown) {
-      const T = window.LumioTown, town = T.mount(townEl, { level: 0, night: false });
+    if (townEl && window.LumioIsland && window.LumioIsland3D) {
+      const L = window.LumioIsland, SPD = 14;
+      const sim = days => { const s = L.fresh(); let n = 0; for (let d = 1; d <= days; d++) { s.sparks += SPD; for (;;) { const o = L.BUILDINGS.map(b => ({ id: b.id, c: L.canUpgrade(s, b.id) })).filter(x => x.c.ok).sort((x, y) => x.c.cost - y.c.cost)[0]; if (!o) break; L.upgrade(s, o.id); n++; } } s.n = n; return s; };
       const slider = document.getElementById('townSlider'), minEl = document.getElementById('townMin'), lvlEl = document.getElementById('townLvl');
-      const label = m => { const lv = T.levelFor(m); minEl.textContent = `${m} min`; lvlEl.textContent = lv ? `Lv. ${lv} · ${T.UNLOCKS[lv - 1]}` : 'Lv. 0 · an empty island'; };
+      const label = d => { const s = sim(d); minEl.textContent = `Day ${d}`; lvlEl.textContent = L.complete(s) ? 'Every building complete' : s.n ? `${s.n} upgrade${s.n === 1 ? '' : 's'} so far` : 'A beach hut and a lot of possibility'; return s; };
+      const isle = window.LumioIsland3D.mount(townEl, { state: sim(0), interactive: true, autoRotate: true, night: false, label: 'Preview island', onSelect: id => { const b = L.byId(id), st = L.stageOf(isle.state, id); lvlEl.textContent = `${b.name}: ${L.stageName(id, st)}${st ? `, stage ${st} of 5` : ''}`; } });
       let built = false;
       const assemble = () => {
         if (built) return; built = true;
-        const target = T.levelFor(Number(slider.value));
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { town.setLevel(target); return; }
-        let lv = 0; const step = () => { lv++; town.setLevel(lv, { animate: true }); if (lv < target) setTimeout(step, 420); }; setTimeout(step, 250);
+        const target = Number(slider.value);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { isle.update(label(target)); return; }
+        let d = 0; const step = () => { d = Math.min(target, d + 2); isle.update(label(d), { animate: true }); if (d < target) setTimeout(step, 520); }; isle.ready.then(() => setTimeout(step, 300));
       };
       if ('IntersectionObserver' in window) { const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { assemble(); io.disconnect(); } }, { threshold: .35 }); io.observe(townEl); } else assemble();
-      slider.addEventListener('input', () => { const m = Number(slider.value); label(m); built = true; const lv = T.levelFor(m); if (lv !== town.level) town.setLevel(lv, { animate: lv > town.level }); });
-      label(Number(slider.value));
+      slider.addEventListener('input', () => { built = true; isle.update(label(Number(slider.value)), { animate: true }); });
+      minEl.textContent = `Day ${slider.value}`;
     }
   });
 })();

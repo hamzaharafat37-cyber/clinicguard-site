@@ -29,7 +29,7 @@
         <span>Lumio</span>
       </a>
       <div class="nav-links">
-        <a href="#how">How it works</a><a href="#together">Together</a><a href="#town">Your town</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
+        <a href="#how">How it works</a><a href="#together">Together</a><a href="#town">Your island</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
       </div>
       <div class="nav-right">
         <a class="nav-login" href="/app/#account">Log in</a>
@@ -106,20 +106,20 @@
         <div class="town-play reveal">
           <div class="town-art" id="townArt"></div>
           <div class="town-sim">
-            <label for="townSlider"><span>Try it: focus minutes</span><b id="townMin">300 min</b></label>
-            <input type="range" id="townSlider" min="0" max="1000" step="10" value="300" aria-describedby="townLvl" />
-            <p id="townLvl" aria-live="polite">Lv. 5 · Clock tower</p>
+            <label for="townSlider"><span>Try it: days of showing up</span><b id="townMin">Day 12</b></label>
+            <input type="range" id="townSlider" min="0" max="45" step="1" value="12" aria-describedby="townLvl" />
+            <p id="townLvl" aria-live="polite">16 upgrades so far</p>
           </div>
-          <p class="fine">A preview you can play with. In the app, only real focus time builds your town.</p>
+          <p class="fine">A preview you can play with. It assumes about one 20-minute focus and two finished tasks a day. In the app, only real focus earns sparks.</p>
         </div>
         <div class="reveal">
-          <p class="eyebrow">Your town</p>
+          <p class="eyebrow">Your island</p>
           <h2 id="townTitle">Every start builds something.</h2>
-          <p class="lead">Your recorded focus minutes unlock buildings, from a cottage to a library. Come back after a week away and your town will be waiting.</p>
+          <p class="lead">Starting a focus and finishing tasks earn sparks. You choose what to build next, from a beach hut to a lighthouse with a shining beacon. Come back after a week away and your island will be exactly as you left it.</p>
           <ul class="checks">
-            <li>No streaks to lose and no scores</li>
-            <li>Progress comes from recorded focus time</li>
-            <li>Drag to turn it, tap a building, switch to night</li>
+            <li>Nothing decays, nothing to buy, nobody can raid it</li>
+            <li>Sparks come from real focus, up to 25 a day</li>
+            <li>Six buildings with five stages each. Drag to turn it, tap to look closer, switch to night</li>
           </ul>
         </div>
       </div>
@@ -132,7 +132,7 @@
         <div class="prices">
           <div class="price reveal">
             <h3>Free</h3><p class="amt">$0</p>
-            <ul class="checks"><li>Unlimited tasks and five-minute starts</li><li>One buddy, private by default</li><li>Your town grows with every start</li><li>5 AI actions a day with a free account</li></ul>
+            <ul class="checks"><li>Unlimited tasks and five-minute starts</li><li>One buddy, private by default</li><li>Your island grows with every start</li><li>5 AI actions a day with a free account</li></ul>
             <a class="btn btn-ghost wide" href="/app/">Open Lumio</a>
           </div>
           <div class="price plus reveal">
@@ -188,5 +188,7 @@
     <a class="btn btn-glow wide" href="/app/">Open Lumio</a>
   </div>
   <script src="app/town3d.js" defer></script>
+  <script src="app/island-core.js" defer></script>
+  <script src="app/island3d.js" defer></script>
 </body>
 </html>

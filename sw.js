@@ -1,7 +1,7 @@
 // Lumio offline support: network first (always fresh when online), cached copy when offline.
 // API calls are never cached.
-const CACHE = 'lumio-v10';
-const SHELL = ['./', 'index.html', 'home.css', 'home.js', 'when.js', 'privacy.html', 'manifest.webmanifest', 'icons/icon-192.png', 'app/', 'app/app.css', 'app/app.js', 'app/town3d.js', 'app/focus-window.js', 'app/window-print.js', 'app/window-print.css'];
+const CACHE = 'lumio-v11';
+const SHELL = ['./', 'index.html', 'home.css', 'home.js', 'when.js', 'privacy.html', 'manifest.webmanifest', 'icons/icon-192.png', 'app/', 'app/app.css', 'app/app.js', 'app/town3d.js', 'app/island-core.js', 'app/island3d.js', 'app/ritual-core.js', 'app/ritual.js', 'app/focus-window.js', 'app/window-print.js', 'app/window-print.css'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

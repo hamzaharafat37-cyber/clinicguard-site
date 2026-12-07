@@ -9,7 +9,8 @@
   const KEY = 'lumio:demo:v1';
   const DEMO = { email: 'demo@demo.com', password: 'password123!' };
   const MIN = 60000;
-  let smallTown = null, bigTown = null, rewardTown = null; // 3D towns (app/town3d.js)
+  let smallTown = null, bigTown = null, rewardTown = null; // 3D islands (app/island3d.js)
+  const ISL = window.LumioIsland;
   const app = $('#app');
 
   /* ---------------- dates ---------------- */
@@ -39,6 +40,10 @@
     ].map(x => ({ id: uid(), date: t, steps: [], createdAt: Date.now(), sample: true, done: false, ...x }));
     S.seeded = true; save();
   }
+  // Island (sparks + upgrades) and daily card live in the same local state.
+  S.island = ISL.normalize(S.island);
+  S.ritual = window.LumioRitual.normalize(S.ritual);
+  if (!S.island.seeded) { ISL.seedFromHistory(S.island, S.sessions, S.tasks, d => dayKey(d)); S.island.seeded = true; save(); }
   const taskById = id => S.tasks.find(t => t.id === id);
 
   /* ---------------- api ---------------- */
@@ -310,7 +315,8 @@
     t.done = !t.done; t.doneAt = t.done ? Date.now() : null; t.sample = t.sample && !t.done ? t.sample : t.sample; save(); haptic(t.done ? 18 : 6);
     if (t.done) {
       const left = plannerList().filter(x => !x.done).length;
-      toast(left ? `Nice. ${left} left.` : 'All done for the day 🎉', 'Undo', () => { t.done = false; t.doneAt = null; save(); renderAll(); });
+      const got = t.sample ? 0 : ISL.earn(S.island, 't:' + t.id, ISL.TASK_SPARKS, today()); if (got) save();
+      toast((left ? `Nice. ${left} left.` : 'All done for the day 🎉') + (got ? ` +${got} sparks` : ''), 'Undo', () => { t.done = false; t.doneAt = null; save(); renderAll(); });
       if (sel === t.id) { const u = plannerList().find(x => !x.done); sel = u ? u.id : sel; }
     }
     renderAll();
@@ -572,19 +578,21 @@
     clearInterval(fTimer); stopSound();
     const end = f.pausedAt || Date.now();
     const ms = Math.min(f.durationMs, Math.max(0, end - f.startedAt - f.pausedMs));
-    const lvBefore = level();
     S.focus = null;
     if (ms >= 30000) S.sessions.push({ id: f.id, taskId: f.taskId, title: f.title, start: f.startedAt, end, ms, shared: !!f.shared });
+    const got = ms >= 30000 ? ISL.earn(S.island, 's:' + f.id, ISL.sessionSparks(ms), today()) : 0;
     save();
     if (f.shared) api('/api/together?action=focus', { state: 'end' });
     if (ms < 30000) { closeFocus(); toast('No worries. Starting again is always an option.'); renderAll(); return; }
-    const mins = Math.max(1, Math.round(ms / MIN)), lvAfter = level();
+    const mins = Math.max(1, Math.round(ms / MIN));
     $('#fRun').hidden = true; $('#fCtrls').hidden = true; $('#fDoneView').hidden = false; $('#fDoneCtrls').hidden = false;
     $('#fDoneSub').textContent = reason === 'time' ? `You focused for ${mins} min. Keep the momentum or stop here.` : `You showed up for ${mins} min.`;
-    $('#fReward').textContent = lvAfter > lvBefore ? `New in your town: ${LumioTown.UNLOCKS[lvAfter - 1]}` : `+${mins} focus min for your town`;
+    $('#fReward').textContent = got ? `+${got} sparks for your island` : 'You collected all of today’s sparks. Your island is glad you came.';
+    const aff = ISL.BUILDINGS.find(b => ISL.canUpgrade(S.island, b.id).ok);
+    $('#fIsle').hidden = !aff; $('#fIsle').dataset.isle = aff ? aff.id : '';
     if (rewardTown) rewardTown.destroy();
-    rewardTown = LumioTown.mount($('#fRewardArt'), { level: lvBefore, interactive: false, compact: true, showLocked: lvAfter > lvBefore, night: 'auto' });
-    if (lvAfter > lvBefore) setTimeout(() => rewardTown && rewardTown.setLevel(lvAfter, { animate: true }), 450);
+    rewardTown = LumioIsland3D.mount($('#fRewardArt'), { state: S.island, compact: true, night: 'auto' });
+    rewardTown.ready.then(() => setTimeout(() => rewardTown && rewardTown.celebrate(), 300));
     const b = buddy(); const canRelay = b && b.acceptsNudges && !b.nudgeAvailableAt;
     $('#fRelay').hidden = !canRelay; if (b) $('#fRelayName').textContent = b.name;
     $('#fMore').dataset.task = f.taskId || ''; haptic([20, 40, 20]);
@@ -598,6 +606,7 @@
     }, 280); }
   $('#fMore').addEventListener('click', () => { const t = taskById($('#fMore').dataset.task); S.focus = null; startFocus(t, 5); });
   $('#fFinish').addEventListener('click', () => { closeFocus(); go('today'); });
+  $('#fIsle').addEventListener('click', () => { const id = $('#fIsle').dataset.isle; S.focus = null; closeFocus(); go('progress'); setTimeout(() => openIsle(id), 320); });
   $('#fRelay').addEventListener('click', async () => {
     const r = await api('/api/together?action=together', {});
     if (r.ok) { toast(`Sent. ${buddy() ? buddy().name : 'Your buddy'} can start whenever they're ready.`); $('#fRelay').hidden = true; pollTogether(); }
@@ -674,9 +683,9 @@
     const days = sessionDays(3);
     $('#chCount').textContent = `${days} / 3 days`; $('#chFill').style.width = (days / 3 * 100) + '%';
     $('#chSub').textContent = b ? `Start a focus each day for 3 days, side by side with ${b.name}.` : 'Hit a focus session each day for 3 days. Better with a friend.';
-    const lv = level(); $('#dLevel').textContent = `Lv. ${lv}`; $('#dWeek').textContent = `+${weekMin()} focus min this week`;
-    if (!smallTown) smallTown = LumioTown.mount($('#districtArt'), { level: lv, interactive: false, compact: true, showLocked: false, night: 'auto' });
-    else if (smallTown.level !== lv) smallTown.setLevel(lv, { animate: lv > smallTown.level });
+    $('#dLevel').textContent = `${S.island.sparks} sparks`; $('#dWeek').textContent = `+${S.island.byDay[today()] || 0} sparks today`;
+    if (!smallTown) smallTown = LumioIsland3D.mount($('#districtArt'), { state: S.island, compact: true, night: 'auto' });
+    else smallTown.update(S.island, { animate: true });
     $('#achieveRow').innerHTML = achievements().slice(0, 3).map(achHTML).join('');
   }
   const inviteTile = (only) => `<li${only ? ' style="flex:0 0 72px"' : ''}><button type="button" class="av-btn" data-friend="invite"><span class="av invite"><svg class="ic"><use href="#i-plus"/></svg></span><span>Invite</span></button></li>`;
@@ -739,13 +748,47 @@
     openSheet('sh-invite');
   }
 
+  /* ---------------- island ---------------- */
+  const sparkIc = '<svg class="ic"><use href="#i-spark"/></svg>';
+  function renderIsland() {
+    const I = S.island;
+    $('#dbLevel').innerHTML = `${sparkIc}${I.sparks} sparks`;
+    if (!bigTown) bigTown = LumioIsland3D.mount($('#districtArtBig'), { state: I, interactive: true, night: 'auto', onSelect: id => openIsle(id) });
+    else bigTown.update(I, { animate: true });
+    $('#isleList').innerHTML = ISL.BUILDINGS.map(b => {
+      const st = ISL.stageOf(I, b.id), c = ISL.canUpgrade(I, b.id);
+      const say = `${b.name}, ${st ? `${ISL.stageName(b.id, st)}, stage ${st} of ${ISL.MAX_STAGE}` : 'empty plot'}. ${c.max ? 'Fully built.' : c.ok ? `Upgrade for ${c.cost} sparks.` : `Next upgrade costs ${c.cost} sparks.`}`;
+      return `<li><button type="button" class="isle-item${c.ok ? ' can' : ''}" data-isle="${b.id}" aria-label="${esc(say)}"><span class="ii-name">${esc(b.name)}</span><span class="ii-dots" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= st ? 'on' : ''}"></i>`).join('')}</span><span class="ii-cost" aria-hidden="true">${c.max ? 'Built' : `${c.cost}${sparkIc}`}</span></button></li>`;
+    }).join('');
+  }
+  $('#isleList').addEventListener('click', e => { const b = e.target.closest('[data-isle]'); if (b) openIsle(b.dataset.isle); });
+  function openIsle(id) {
+    const b = ISL.byId(id); if (!b) return;
+    const I = S.island, st = ISL.stageOf(I, id), c = ISL.canUpgrade(I, id);
+    $('#isleSheetTitle').textContent = b.name;
+    $('#isleBody').innerHTML = `<p class="isle-about">${esc(b.about)} <span class="muted">Now: ${esc(ISL.stageName(id, st))}.</span></p>
+      <ol class="isle-stages" aria-label="Stages">${b.stages.map((n, i) => `<li class="${i < st ? 'on' : ''}${i === st ? ' next' : ''}"><span class="is-n" aria-hidden="true">${i + 1}</span>${esc(n)}<span class="sr">${i < st ? ', built' : i === st ? ', next' : ''}</span></li>`).join('')}</ol>
+      ${c.max ? '<p class="isle-note">Fully built. It will stay just like this.</p>'
+        : `<button type="button" class="btn-violet" id="isleUp"${c.ok ? '' : ' aria-disabled="true" aria-describedby="isleNeed"'}>${sparkIc}${st ? 'Upgrade to ' + esc(b.stages[st]) : 'Build a ' + esc(b.stages[0].toLowerCase())} \u00B7 ${c.cost} sparks</button>
+          ${c.ok ? '' : `<p class="isle-note" id="isleNeed">You have ${I.sparks} sparks, so ${c.need} more to go. A 10-minute focus brings about 5.</p>`}`}
+      <p class="muted small isle-meta">${I.sparks} sparks to spend \u00B7 ${I.byDay[today()] || 0} of ${ISL.DAILY_CAP} collected today. Upgrades are yours to keep.</p>`;
+    openSheet('sh-isle'); if (bigTown) bigTown.select(id);
+    const up = $('#isleUp');
+    if (up) up.onclick = () => {
+      if (up.getAttribute('aria-disabled') === 'true') { toast(`${c.need} more sparks to go. Start a focus to earn some.`); return; }
+      const ns = ISL.upgrade(S.island, id); if (!ns) return;
+      save(); haptic([15, 30, 15]); closeSheet(); renderAll(); if (bigTown) bigTown.select(id);
+      toast(`${b.name}: ${ISL.stageName(id, ns)}. Yours to keep.`);
+    };
+  }
+
   /* ---------------- achievements ---------------- */
   function achievements() {
-    const st = streak(), lv = level(), shared = S.sessions.some(s => s.shared), doneN = S.tasks.filter(t => t.done && !t.sample).length;
+    const st = streak(), shared = S.sessions.some(s => s.shared), doneN = S.tasks.filter(t => t.done && !t.sample).length;
     return [
       { id: 'streak', got: st >= 2, cls: 'a-peach', ic: 'i-flame', label: st >= 2 ? `${st}-day streak` : '2-day streak' },
       { id: 'team', got: shared, cls: 'a-lav', ic: 'i-users', label: 'Team focus' },
-      { id: 'district', got: lv >= 2, cls: 'a-green', ic: 'i-sprout', label: `Town Lv. ${Math.max(2, lv)}` },
+      { id: 'district', got: ISL.totalStages(S.island) >= 2, cls: 'a-green', ic: 'i-sprout', label: 'First upgrade' },
       { id: 'first', got: S.sessions.length > 0, cls: 'a-blue', ic: 'i-timer', label: 'First start' },
       { id: 'ten', got: doneN >= 10, cls: 'a-peach', ic: 'i-check-sq', label: '10 tasks done' },
       { id: 'hour', got: totalMin() >= 60, cls: 'a-lav', ic: 'i-spark', label: 'First hour' },
@@ -765,12 +808,7 @@
     $('#weekBars').innerHTML = days.map((k, i) => `<div class="${k === today() ? 'today' : ''}"><em>${mins[i] || ''}</em><i style="height:${Math.max(4, mins[i] / max * 100)}%"></i><span>${WD[fromKey(k).getDay()].slice(0, 1)}</span></div>`).join('');
     $('#weekBars').setAttribute('aria-label', 'Focus minutes this week: ' + days.map((k, i) => `${WD[fromKey(k).getDay()]} ${mins[i]}`).join(', '));
     $('#insightText').textContent = insight();
-    const lv = level(), tm = totalMin(), nx = nextLv(tm), prev = LV[lv - 1];
-    $('#dbLevel').textContent = `Lv. ${lv}`;
-    if (!bigTown) bigTown = LumioTown.mount($('#districtArtBig'), { level: lv, interactive: true, night: 'auto' });
-    else if (bigTown.level !== lv) bigTown.setLevel(lv, { animate: lv > bigTown.level });
-    $('#dbFill').style.width = nx ? ((tm - prev) / (nx - prev) * 100) + '%' : '100%';
-    $('#dbNext').textContent = nx ? `${nx - tm} focus minutes until Lv. ${lv + 1}: ${LumioTown.UNLOCKS[lv]}.` : 'Your town is complete. Beautiful.';
+    renderIsland();
     $('#achieveAll').innerHTML = achievements().map(achHTML).join('');
   }
   function insight() {
@@ -887,6 +925,7 @@
 
   /* ---------------- all ---------------- */
   function renderAll() { renderToday(); renderPlanner(); renderTogether(); renderProgress(); }
+  window.LumioRitualUI.mount({ host: $('#ritual'), journal: $('#ritualJournal'), get: () => S.ritual, save, dayKey: d => dayKey(d) });
 
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $('#actionKeys').textContent = '⌘ K';
   document.addEventListener('keydown', event => {

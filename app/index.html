@@ -71,6 +71,7 @@
               <p class="plate-label" id="todayDate"></p>
               <h1 id="todayTitle">Today's <em>focus.</em></h1>
             </header>
+            <section class="rt" id="ritual" aria-labelledby="ritualTitle"></section>
             <div class="studio-layout">
               <section class="instrument" aria-label="Focus window">
                 <div class="window-face instrument-print">
@@ -168,9 +169,9 @@
 
             <button type="button" class="card district" id="districtCard">
               <span class="d-txt">
-                <span class="d-title">Your Town</span>
-                <span class="d-meta"><span class="pill pill-w" id="dLevel">Lv. 1</span><span class="muted small">Grows when you focus</span></span>
-                <span class="pill pill-lime" id="dWeek">+0 focus min this week</span>
+                <span class="d-title">Your island</span>
+                <span class="d-meta"><span class="pill pill-w" id="dLevel">0 sparks</span><span class="muted small">Grows when you focus</span></span>
+                <span class="pill pill-lime" id="dWeek">+0 sparks today</span>
               </span>
               <span class="d-art" id="districtArt" aria-hidden="true"></span>
               <span class="d-go" aria-hidden="true"><svg class="ic"><use href="#i-chev"/></svg></span>
@@ -197,6 +198,12 @@
                 <li><b id="wkShared">0</b><span>shared sessions</span></li>
               </ul>
             </div>
+            <section class="card district-big" aria-labelledby="isleTitle">
+              <div class="f-head"><h2 id="isleTitle">Your island</h2><span class="pill spark-pill" id="dbLevel"><svg class="ic"><use href="#i-spark"/></svg>0 sparks</span></div>
+              <div class="db-art" id="districtArtBig"></div>
+              <ul class="isle-list" id="isleList" aria-label="Buildings"></ul>
+              <p class="muted small" id="dbNext">Sparks come from showing up: +3 when you start a focus, +1 for every 5 minutes, +2 for a finished task. Up to 25 a day. Nothing you build ever goes away.</p>
+            </section>
             <div class="card">
               <div class="f-head"><h2>This week</h2><span class="muted small" id="goalTxt">Goal: 60 min</span></div>
               <div class="bars" id="weekBars" role="img" aria-label="Focus minutes per day this week"></div>
@@ -206,12 +213,7 @@
               <p id="insightText">Insights show up after a few focus sessions.</p>
               <p class="muted small" id="insightNote">Based only on your activity on this device. Patterns, not proof.</p>
             </div>
-            <div class="card district-big">
-              <div class="f-head"><h2>Your town</h2><span class="pill pill-w" id="dbLevel">Lv. 1</span></div>
-              <div class="db-art" id="districtArtBig" aria-hidden="true"></div>
-              <div class="bar"><i id="dbFill"></i></div>
-              <p class="muted small" id="dbNext">60 focus minutes to the next level.</p>
-            </div>
+            <section class="card" id="ritualJournal" aria-labelledby="rjTitle"></section>
             <h2 class="mini-h">Achievements</h2>
             <ul class="achieve wrap" id="achieveAll"></ul>
             <button type="button" class="btn-soft wide" id="accountRow"><svg class="ic"><use href="#i-gear"/></svg>Account & settings</button>
@@ -387,6 +389,11 @@
             </div>
           </section>
 
+          <section class="sheet" id="sh-isle" role="dialog" aria-modal="true" aria-labelledby="isleSheetTitle" hidden>
+            <div class="sh-grab"><i></i></div>
+            <div class="sh-head"><h2 id="isleSheetTitle">Building</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+            <div class="sh-body" id="isleBody"></div>
+          </section>
           <section class="sheet" id="sh-account" role="dialog" aria-modal="true" aria-labelledby="accTitle" hidden>
             <div class="sh-grab"><i></i></div>
             <div class="sh-head"><h2 id="accTitle">Account & settings</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
@@ -445,6 +452,7 @@
               <h2 class="f-big">You started.<br/>That counts.</h2>
               <p class="f-sub" id="fDoneSub">You focused for 5 min.</p>
               <p class="f-reward" id="fReward"></p>
+              <button type="button" class="f-link" id="fIsle" hidden>Upgrade your island</button>
             </div>
             <div class="f-ctrls" id="fCtrls">
               <button type="button" class="btn-violet" id="fPause"><svg class="ic"><use href="#i-pause"/></svg><span>Pause</span></button>
@@ -465,6 +473,10 @@
 
   <script src="/when.js"></script>
   <script src="town3d.js"></script>
+  <script src="island-core.js"></script>
+  <script src="island3d.js"></script>
+  <script src="ritual-core.js"></script>
+  <script src="ritual.js"></script>
   <script src="focus-window.js"></script>
   <script src="window-print.js"></script>
   <script src="app.js"></script>
